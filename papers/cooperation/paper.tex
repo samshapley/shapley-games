@@ -1,0 +1,67 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Credible punishment in the Aumann--Shapley repeated game},
+ pdfauthor={Samuel William Shapley}}
+\pagestyle{empty}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\begin{document}
+{\centering
+{\Large Credible punishment in the Aumann--Shapley repeated game\par}
+\vspace{5pt}
+{\large Samuel William Shapley\par}
+17 December 2026\par}
+\vspace{8pt}
+
+\noindent
+After J.~Krawczyk identified an error, Aumann and Shapley [1, p.~409] asked whether cooperation survives for $1/\alpha\le p<1+1/\alpha$. We recover their proposed boundary [1, p.~407] for observable intensities in $[0,1]$ under either ordering of discount factors. Binary actions give a different boundary.
+
+Each round, players simultaneously choose $x\in\{0,1\}$ and $y\in Y$, where $Y\subseteq[0,1]$ is Borel and contains $0$. Both actions become public. Cooperation is $(0,0)$, written $(T,L)$ in [1]. Stage payoffs are $x-py$ and $1-x-cy$, respectively, with $p,c>0$. Discounted sums start at weight one with factors $\alpha,\beta\in(0,1)$. Players randomize independently using Borel kernels given public histories. Write $H=1/(1-\beta)$ and $K=\beta H$.
+
+\medskip
+\noindent\textbf{Theorem.}
+\emph{A subgame-perfect equilibrium sustains the action pair $(0,0)$ forever if and only if}
+\[
+             Y\cap\left[\frac{1}{\alpha p},\frac{K}{c}\right]\ne\varnothing .
+\]
+\emph{Both games in [1, \S5] require $\alpha p\ge 1$. The only additional condition is $c\le K$ for $Y=\{0,1\}$, and $c/p\le\alpha K$ for $Y=[0,1]$.}
+
+\medskip
+\noindent\textit{Proof.}
+Suppose cooperation is sustained. At every history, player 2's value lies in $[0,H]$. Playing zero forever guarantees at least zero, and the stage payoff never exceeds one. Relative to choosing zero now, $y$ costs $cy$ and can improve discounted continuation by at most $K$. Thus $cy\le K$ almost surely. Indeed, each pure choice followed by equilibrium play pays at most the equilibrium value, and the average attains it.
+
+If the intersection is empty, $\alpha p y<1$ almost surely after every history. Player 1 can then choose $x=1$ forever, earning $1$ initially and strictly more than $1-1/\alpha$ in expectation each subsequent round. The sum exceeds $1+\alpha(1-1/\alpha)/(1-\alpha)=0$, the cooperative payoff. Strictness in the first subsequent round suffices even if $Y$ is not closed.
+
+Conversely, choose $m$ in the intersection. Use player-specific punishments as in Abreu [2]. Start in $A$. Values include the current round.
+
+\begingroup\setlength{\topsep}{3pt}
+\begin{center}
+\begin{tabular*}{.78\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+State & Prescribed pair & Value to player 1 & Value to player 2\\
+\midrule
+$A$ & $(0,0)$ & $0$ & $H$\\
+$P$ & $(0,m)$ & $-pm$ & $H-cm$\\
+$D$ & $(1,0)$ & $1/(1-\alpha)$ & $0$\\
+\bottomrule
+\end{tabular*}
+\end{center}\endgroup
+\noindent
+In $A$ or $P$, any departure by player 2 leads to $D$, even if both depart. Otherwise $x=1$ leads to $P$ and $x=0$ to $A$. State $D$ is absorbing. A further unilateral deviation by player 1 in $P$ restarts $P$.
+
+In $A$ and $P$, switching to $x=1$ changes player 1's payoff by $1-\alpha pm\le0$. Player 2 attains $H$ in $A$. In $P$, compliance pays $H-cm\ge1$, while any departure pays at most $1$ followed by zero. In $D$ both actions are stage best replies.
+
+These inequalities hold under mixing. Along any unilateral deviation, take expectations and sum with discount weights. Intermediate values cancel, and the bounded terminal value discounted to the present tends to zero. Hence no deviation is profitable in any subgame.\hfill$\square$
+
+\medskip
+\noindent\textit{Example.} At $\alpha=\beta=3/4$, $p=100$ and $c=200$ [1, p.~408], the public action $m=0.014$ works. A $1.4\%$ chance of $y=1$ fails since that action costs $200$ and can recover at most $3$.
+
+\vfill
+{\small\noindent
+[1] R.~J. Aumann and L.~S. Shapley (1994), \href{https://math.huji.ac.il/raumann/pdf/Long-Term\%20Competition.pdf\#page=15}{Long-Term Competition: A Game-Theoretic Analysis}, reprinted in R.~J. Aumann, \emph{Collected Papers}, vol.~1, MIT Press (2000), 395--409.\par
+\noindent[2] D.~Abreu (1988), \href{https://doi.org/10.2307/1911077}{On the Theory of Infinitely Repeated Games with Discounting}, \emph{Econometrica} 56, 383--396. See also \href{https://hdl.handle.net/11299/1767}{IMA Preprint 90 (1984), pp.~3, 8--14}.\par}
+\smallskip
+{\footnotesize\noindent\emph{Disclosure.} OpenAI Codex developed the strategy and proof, drafted the text and wrote the \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Cooperation}{Lean formalization for arbitrary Borel probability kernels}.\par}
+\end{document}

@@ -1,0 +1,43 @@
+# Verification guide
+
+## What the checks establish
+
+The [root module](Shapley.lean) imports every research module and asks Lean for the axioms used by the principal results. The proof of a Lean declaration concerns its exact definitions and assumptions. Each paper directory explains their relation to the manuscript, including additional results with written proofs.
+
+| Result | Entry point |
+| --- | --- |
+| One law on dividend selectors | [`Bonus.representation_iff`](Shapley/Bonus/Selector.lean) |
+| Quota tests and order selectors | [`Bonus.good_iff`](Shapley/Bonus/Quotas.lean) |
+| Random orders and the uniform allocation law | [`Bonus.orders` and `Bonus.characterization`](Shapley/Bonus/Orders.lean) |
+| Grouped observations and compatible splits | [`Identification.identification` and `Identification.classification`](Shapley/Identification/Groups.lean) |
+| Kargin's inequality under uniform orders | [`OrderRisk.kargin`](Shapley/Uncertainty/Orders.lean) |
+| Kargin's inequality via predecessor sets | [`MarginalRisk.kargin`](Shapley/Uncertainty/Subsets.lean) |
+| Arbitrary behavioral probability kernels | [`BorelCompetition.criterion`, `binary_game`, `scaled_game`](Shapley/Cooperation/Repeated.lean) |
+| Finite lotteries | [`Competition.menu`, `binary`, `scaled`](Shapley/Cooperation/Lotteries.lean) |
+
+## Reproduce
+
+[lean-toolchain](lean-toolchain) pins Lean 4.35.0. [lake-manifest.json](lake-manifest.json) pins mathlib revision `56a005855ea17e0b0958f73ec801ae140b0a1679` and its dependencies. Use Elan to honor the toolchain. Download the cache once per fresh checkout.
+
+```sh
+lake exe cache get
+make verify
+```
+
+The first run needs network access and enough disk space for mathlib. The [proof checker](scripts/verify.py) compiles the local sources in dependency order to a fresh temporary directory using a single thread and a 1,950 MB Lean limit per file. Warnings cause failure. It checks that every local module is imported and that the reported dependencies of audited theorems are drawn from `propext`, `Classical.choice` and `Quot.sound`. The directory disappears after the check.
+
+To run the stages separately, use `make proofs` or `make tests`. Without Make, the corresponding commands are
+
+```sh
+lake env python3 scripts/verify.py
+python3 tests/check_cooperation.py
+python3 tests/check_marginals.py
+```
+
+The Python programs use the standard library with assertions enabled. Finite examples can expose transcription mistakes and test the intended interpretation. They do not establish results for unbounded numbers of players. Neither a successful Lean run nor a literature search establishes historical priority.
+
+## Add a paper
+
+1. Use a short stable folder name under `papers/`. Put the article in `paper.tex` with a compiled `paper.pdf`. Explain the mathematical assumptions, theorem names and outstanding checks in a short README.
+2. Add its Lean modules under `Shapley/` and import their entry point in `Shapley.lean`. Include a `#print axioms` for each principal result. Keep shared definitions in a separate module when a second paper uses them.
+3. Add reproducible examples under `tests/`, include them in the Makefile and update both indexes. Run `make papers` with Tectonic and inspect the rendered pages before committing them. Run `make verify` from a clean checkout when preparing a public version.

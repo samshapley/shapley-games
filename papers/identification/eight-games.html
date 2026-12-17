@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight games, one observation</title><style>
+:root{color-scheme:light;--ink:#132f38;--paper:#fbfaf6;--line:#c1cec9;--blue:#075753;--bad:#a33813}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:40px 5% 56px}header,footer{font-size:13px;display:flex;gap:18px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ink)}
+h1,h2,p{margin:0}h1,h2,.lead,.big{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(37px,5.4vw,65px);line-height:1.04;letter-spacing:-.045em;margin:24px 0 16px}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.03em;margin:8px 0 12px}.lead{font-size:22px;max-width:780px}
+.panel{display:grid;grid-template-columns:1fr 1.08fr;gap:5%;border-top:1px solid var(--line);padding:22px 0 28px;margin-top:26px}
+p+p{margin-top:10px}button,select{font:inherit;cursor:pointer;background:transparent;color:var(--blue);border:1px solid var(--line);padding:5px 13px;border-radius:4px}
+button:hover,select:hover{border-color:var(--ink)} button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}b{font-weight:590}button+button{margin-left:4px}
+#core{margin-top:16px;font-size:16px}#core strong{display:block;color:var(--blue)}#core.fail strong{color:var(--bad)}
+.face{padding:18px 22px;background:#edf2ee;align-self:start}.big{font-size:45px;letter-spacing:-.04em;line-height:1.1;margin:6px 0}
+small, .small{font-size:14px;line-height:1.45}#bars{margin-top:18px}.bar{display:grid;grid-template-columns:minmax(80px,1fr) 1.3fr 52px;gap:10px;align-items:center;font-variant-numeric:tabular-nums;margin:6px 0}.track{height:12px;background:#d5dfdc}.fill{height:100%;background:var(--blue)}.muted{color:#4e666b}.kern{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.flow{display:flex;gap:7px;margin:12px 0}.flow div{flex:1;padding:10px 0;background:#edf2ee;text-align:center;font-weight:600}.flow b{display:block;font-size:24px;color:var(--blue)}#choice{width:100%;margin:7px 0 0}details{margin-bottom:26px}summary{cursor:pointer;color:var(--blue)}details p{margin-top:10px}
+@media(max-width:740px){.panel{grid-template-columns:1fr;gap:22px}main{padding:20px 6%}header,footer{flex-wrap:wrap}.lead{font-size:19px}.face{padding:15px}}
+</style></head>
+<body><main><header><span>Cooperative game theory</span><span>17 December 2026</span></header>
+<h1>Eight games, one observation</h1>
+<p class="lead">Can a fair split keep everyone together? Even if you know every possible marginal contribution and how often it occurs for every grouping of the players, you can still get that question wrong.</p>
+<section class="panel"><article>
+<h2>Change the game</h2><p>Four players can earn 8 together. Alone each earns 2. A group of three earns 6. Choose what each pair and its complement can earn.</p>
+<div id="switches"></div><p id="core" role="status"></p>
+</article><article class="face"><h2>What the observer sees</h2>
+<div class="big" id="score"></div><p class="small kern">groupings have exactly the same joint distribution as the game with all pair payoffs set to 3.</p>
+<label for="choice" class="small">Inspect one grouping</label>
+<select id="choice"></select><div id="bars"></div><p class="small muted" id="explain"></p>
+</article></section>
+<section class="panel" style="margin-top:0"><article><h2>Reveal the arrival order</h2>
+<p>Try the same switches again. Each number is the increase in the coalition’s worth when that player joins.</p><div id="forward" class="flow"></div>
+<button id="next">Next order</button></article><article>
+<h2>Now reverse it</h2><p>The same four names arrive in reverse. Notice which two players exchange the middle contributions when a pair’s payoff changes.</p><div id="back" class="flow"></div><p id="pair" class="small"></p>
+</article></section>
+<details><summary>How the calculation works</summary><p>Every order is equally likely. The experiment records the contributions against the names of the blocks. A block that joins a coalition S adds the worth of their union minus the worth of S. Its average over all orders is its Shapley value in that grouping.</p>
+<p>This page enumerates all 15 partitions and all orders within each partition. It compares the complete frequency tables of labeled contribution vectors. There are 75 ordered partitions in all. No simulation or rounding enters the equality test.</p><p>A division belongs to the core when it allocates all 8 and every coalition receives at least its own worth. The full proof in the accompanying paper shows why all eight games are indistinguishable in this experiment.</p></details>
+<footer><span>Companion to <i>What can random marginal contributions reveal about a game?</i></span><span>Exact enumeration</span></footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const bits=[1,2,4,8],groups=[3,5,6], pay=[3,3,3],label=s=>bits.map((b,i)=>s&b?'ABCD'[i]:'').join('')
+function partitions(u){if(!u)return [[]];let b=u&-u;return partitions(u^b).flatMap(p=>[[b,...p],...p.map((_,i)=>p.map((a,j)=>i===j?a|b:a))])}
+function orders(p){return p.length?p.flatMap((b,i)=>orders(p.filter((_,j)=>i!==j)).map(o=>[b,...o])):[[]]}
+const P=partitions(15).sort((a,b)=>b.length-a.length), seq=orders(bits)
+function worth(s){return label(s).length===2?pay[groups.indexOf(Math.min(s,s^15))]:2*label(s).length}
+function vector(o){let u=0,r={};for(const b of o){r[b]=worth(u|b)-worth(u);u|=b}return r}
+function table(p){const counts={};for(const o of orders(p)){let v=vector(o),k=p.map(b=>v[b]).join(', ');counts[k]=(counts[k]||0)+1}return Object.entries(counts).sort()}
+const base=P.map(p=>JSON.stringify(table(p)))
+let idx=0
+function show(){
+ $('switches').innerHTML=groups.map((s,i)=>'<div class="row"><b>'+label(s)+' and '+label(15^s)+'</b><span>'+[3,5].map(v=>'<button aria-label="Set '+label(s)+' and '+label(15^s)+' to '+v+'" aria-pressed="'+(pay[i]===v)+'" data-i="'+i+'" data-v="'+v+'">'+v+'</button>').join('')+'</span></div>').join('')
+ const bad=pay.indexOf(5), s=groups[bad]
+ $('core').className=bad<0?'':'fail'
+ $('core').innerHTML=bad<0?'<strong>The core contains an allocation.</strong>Give each player 2. Every coalition receives at least what it could earn alone.':'<strong>The core is empty.</strong>'+label(s)+' and '+label(15^s)+' each need at least 5. Their minimum total of 10 exceeds the available 8.'
+ $('score').textContent=P.filter((p,i)=>JSON.stringify(table(p))===base[i]).length+' of 15'
+ const p=P[+$('choice').value], rows=table(p), n=orders(p).length
+ $('bars').innerHTML=rows.map(([v,count])=>'<div class="bar"><span>('+v+')</span><div class="track"><div class="fill" style="width:'+count*100/n+'%"></div></div><span>'+count+' / '+n+'</span></div>').join('')
+ $('explain').textContent='Entries follow the block labels above. Each row counts how many of the '+n+' possible orders give that vector.'
+ let o=seq[idx], b=o[0]|o[1]
+ for(let [key,ord] of [['forward',o],['back',[...o].reverse()]]){const v=vector(ord);$(key).innerHTML=ord.map(a=>'<div>'+label(a)+'<b>'+v[a]+'</b></div>').join('')}
+ $('pair').textContent='This pair of orders depends only on the setting for '+label(b)+' and '+label(b^15)+'.'
+}
+$('choice').innerHTML=P.map((p,i)=>'<option value="'+i+'">'+p.map(label).join(' · ')+'</option>').join('')
+$('switches').onclick=e=>{if(e.target.tagName==='BUTTON'){const {i,v}=e.target.dataset;pay[i]=+v;show();document.querySelector('button[data-i="'+i+'"][data-v="'+v+'"]').focus()}}
+$('next').onclick=()=>{idx=(idx+1)%seq.length;show()}
+$('choice').onchange=show
+show()
+</script></body></html>

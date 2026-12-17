@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=26mm,right=26mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\head}[1]{\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\titleblock}[1]{{\centering\LARGE #1\par}\vspace{6pt}{\centering 17 December 2026\par}\vspace{10pt}}
+\newcommand{\credit}{\vfill\noindent{\footnotesize\emph{Draft for review.} OpenAI Codex developed the arguments, drafted the text and wrote the \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Identification}{Lean proof of the main result}. Independent review and priority checks remain open.\par}}
+\raggedbottom
+\hypersetup{pdftitle={What can random marginal contributions reveal about a game?}}
+\begin{document}
+\titleblock{What can random marginal contributions\\reveal about a game?}
+
+\begin{abstract}
+Suppose we can merge players into arbitrary groups, let the groups enter in uniform random order, and observe their marginal contributions without their arrival order. We characterize exactly which games give the same observations. Individual means and variances from partitions into at most three blocks already determine the full joint law for every partition. The remaining ambiguity consists of independent reversals on a graph of complementary coalitions. A separate result gives reconstruction up to duality from ungrouped marginal supports alone under a finite separation condition.
+\end{abstract}
+
+\head{1. The experiment}
+Let $N$ be a labeled set of $n\ge2$ players. Let $v:2^N\to\R$ with $v(\varnothing)=0$ and $v(N)=V$. For a partition $\mathcal P$ of $N$, treat each block as a player in the quotient game. If $\pi=(B_1,\ldots,B_k)$ is a uniform order of the blocks and $P_j=B_1\cup\cdots\cup B_j$, record the vector
+\[
+ X^v_{B_j}(\pi)=v(P_j)-v(P_{j-1}),\qquad P_0=\varnothing.
+\]
+The observer knows the partition and sees the contribution attached to each block. The order is hidden. The experiment gives an exact probability law, without sampling error. The individual means are Shapley values in the quotient game [1,2]. The individual variances are Kargin's marginal contribution variances [3]. The question here is inverse. What does this information determine about $v$?
+
+Write $S^c=N\setminus S$ and $v^*(S)=V-v(S^c)$. Reversing the order shows that $v$ and its dual $v^*$ always give the same law. To see how much further this ambiguity goes, decompose
+\[
+ g_S=\frac{v(S)+V-v(S^c)}2,\qquad
+ d_S=\frac{v(S)+v(S^c)-V}2,\qquad v(S)=g_S+d_S .
+\]
+Thus $g_{S^c}=V-g_S$, $d_{S^c}=d_S$, and $d_\varnothing=d_N=0$. Duality preserves $g$ and negates $d$. A \emph{split} is an unordered pair $\{S,S^c\}$ with both sides nonempty. Use $d_S$ for either side's common residual.
+
+Form a graph with one vertex for each split with nonzero residual. Two distinct vertices are adjacent if one side of each can be chosen so that those sides are disjoint. This is the usual compatibility relation on splits. Equivalently, some chain of strictly nested sets visits both splits. Let $c$ be the number of connected components, with $c=0$ for the empty graph.
+
+A simple example shows the stakes. Two players can produce one unit together. In one game neither produces anything alone. In another either player can produce the full unit alone. The contribution vector is equally likely to be $(1,0)$ or $(0,1)$ in either game. Yet in the second game no division of the unit meets both players' outside options. With four players this ambiguity can occur independently on three different splits, as we show in Section 3.
+
+\newpage
+\head{2. The exact information in the observations}
+\begin{thm}
+For any two games as above on $N$, the following are equivalent.
+\begin{enumerate}
+\item For each partition, the joint laws of the labeled contribution vectors coincide.
+\item For each partition into at most three blocks, each block has the same mean and variance in the two games.
+\item The games have the same $g$ and the same $|d|$. On each connected component of the graph, their residuals agree up to one common sign.
+\end{enumerate}
+In particular, exactly $2^c$ games have the same observations.
+\end{thm}
+
+\begin{proof}
+The first condition implies the second. The one-block observation is $V$. In the two-block experiment $S,S^c$, the two possible contributions to $S$ are $g_S+d_S$ and $g_S-d_S$, with equal weights. This recovers $g_S$ and $d_S^2$.
+
+For adjacent splits choose disjoint sides $A,B$ and let $C=(A\cup B)^c$. Distinctness gives $C\ne\varnothing$. When $C$ enters first or last, its contributions are $g_C\pm d_C$, each with probability $1/3$. When it enters between the other blocks its two possible contributions are
+\[
+ V-g_A-g_B\ \pm\ (d_A-d_B),
+\]
+each with probability $1/6$. Hence
+\begin{equation}
+3\E[(X_C^v)^2]=2(g_C^2+d_C^2)+(V-g_A-g_B)^2+(d_A-d_B)^2.
+\label{eq:polar}
+\end{equation}
+The left side follows from the mean and variance. The last square determines $d_A d_B$ using the already known individual squares. Thus relative signs are fixed on every edge and hence along every path. This proves the third condition.
+
+For the converse, fix a partition and pair each ordering with its reverse. For an order $\pi$, all nonzero $d_{P_j}$ lie in a single component, since every two prefixes are nested. The vector for the reverse order, indexed by the same block labels, has entries
+\[
+ v(P_{j-1}^c)-v(P_j^c)
+   =g_{P_j}-g_{P_{j-1}}-(d_{P_j}-d_{P_{j-1}}).
+\]
+In the forward order the last minus is a plus. Changing a component sign therefore either leaves the pair of vectors fixed or interchanges them. Equal weights within every pair preserve the joint law. If the order has no active prefix, both vectors are unchanged. Each component can be flipped independently and contains a nonzero entry, so the choices give exactly $2^c$ distinct games.
+\end{proof}
+
+\noindent
+The same sign changes preserve every order law invariant under reversal. The proof of necessity uses uniform two- and three-block experiments. The use of differences of squares to recover relative signs is familiar from phase retrieval [4]. Here the graph comes from which coalitions can occur in the same order.
+
+\newpage
+\head{3. What additional information is necessary?}
+
+Means alone over all partitions determine exactly $g$. Indeed, the two-block means recover it and averaging each reverse pair cancels the residual. A nonzero singleton residual is adjacent to every other active split. Thus outside a finite union of proper hyperplanes there are exactly two possibilities, $v$ and $v^*$. With no active split the game is uniquely determined.
+
+\begin{cor}
+Given all two-block means and variances, let $r$ be the number of active splits. In the worst case for these fixed data, exactly $r-c$ additional queries of a single block's second moment in a three-block partition suffice and are necessary to identify the full observational class. To identify the actual game thereafter requires exactly $c$ binary answers in the worst case. Asking for the sign of one nonzero residual per component suffices.
+\end{cor}
+
+\begin{proof}
+Apply \eqref{eq:polar} along a spanning forest. For necessity the magnitudes and $g$ permit $2^r$ sign assignments and $2^{r-c}$ distinguishable classes. Each permitted query has at most two answers by \eqref{eq:polar}, even when chosen adaptively. The final assertion follows from the size of each class.
+\end{proof}
+
+\head{A four-player example}
+Set $g_S=2|S|$, let $d_S=0$ unless $|S|=2$, and independently choose a sign in $\{-1,1\}$ on each of the three splits
+\[
+ 12\mid34,\quad 13\mid24,\quad 14\mid23.
+\]
+Every one of the eight games $v=g+d$ is strictly increasing with inclusion. Every pair of these splits is incompatible. No observation in Theorem 1 distinguishes the eight games. In fact, for the all-negative choice the allocation $(2,2,2,2)$ belongs to the core. Any positive choice makes the core empty, since complementary pairs would then require a combined payment of $10$ from a total of $8$.
+
+More generally, the data admit at most one game with nonempty core. Any core allocation must satisfy $v(S)+v(S^c)\le V$, forcing $d_S=-|d_S|$. The same uniqueness holds under a promise of superadditivity. This sign test alone does not suffice for a nonempty core. For example, on three players give each singleton zero, every pair one and the grand coalition one.
+
+\head{The largest ambiguity}
+Choose one split per component and orient its representative side to omit a fixed player. These subsets of $n-1$ elements form an intersecting antichain, since disjointness or inclusion would connect their vertices. Milner's theorem [5] gives
+\[
+ c\le \binom{n-1}{\lfloor(n-1)/2\rfloor+1}.
+\]
+Equality is attained by activating just that entire level, with residuals of magnitude one and $g_S=3|S|$. The resulting games are even strictly increasing. Thus ambiguity can be much larger than a global reversal.
+
+\newpage
+\head{4. Recovery without merging players}
+
+For each player $i$ let $D_i(v)$ be the set of possible marginal contributions $\Delta_i v(S)=v(S\cup\{i\})-v(S)$, where $S\subseteq N\setminus\{i\}$. Here one observes only separate supports. This loses both joint information and multiplicities. Without a regularity hypothesis even the unmerged joint law can be insufficient. In the four-player threshold games with quotas one and two, a uniformly chosen player receives one and everyone else zero. The two games are neither equal nor dual.
+
+View subsets as vertices of the Boolean cube. Write $x_e$ for the signed increment of $v$ on an edge $e$ oriented by adding a player. Call $v$ \emph{separated at scale $\eta\ge0$} if distinct edges in any one direction differ by more than $2\eta$, and every expression
+\[
+ x_e+x_f-x_{e'}-x_{f'}
+\]
+on four distinct edges that is not identically zero as a linear form in the game has absolute value greater than $4\eta$. At scale zero the excluded games lie in a finite union of proper hyperplanes.
+
+\begin{thm}
+Suppose $v$ is separated at scale $\eta$. If the Hausdorff distance between $D_i(v)$ and $D_i(w)$ is at most $\eta$ for each labeled player, then for a single choice $u\in\{v,v^*\}$,
+\[
+ |w(S)-u(S)|\le |S|\eta\qquad(S\subseteq N).
+\]
+In particular, the exact supports generically identify the game up to duality.
+\end{thm}
+
+\begin{proof}
+Each direction has $2^{n-1}$ edges. The disjoint $\eta$-neighborhoods around the edge values of $v$ in that direction must each contain an edge value of $w$. This forces a bijection. Denote by $f_i(S)$ the lower endpoint of the $i$-edge matched to the $i$-edge of $w$ starting at $S$.
+
+On each square of $w$, the two directed two-edge sums coincide. Matched sums in $v$ differ by at most $4\eta$, so their equality is a formal identity. Four distinct edges in such an identity must form a square. Indeed, reverse the two subtracted edges. Vanishing of every vertex coefficient gives a circulation, including at the empty vertex since the coefficients sum to zero. A simple cube has no cycle shorter than four. The four edges therefore form one four-cycle, necessarily a coordinate square.
+
+Opposite $i$-edges thus remain opposite $i$-edges in an $(i,j)$ square. For every $j\ne i$,
+\[
+ f_i(S\mathbin{\triangle}\{j\})=f_i(S)\mathbin{\triangle}\{j\}.
+\]
+Consequently $f_i(S)=S\mathbin{\triangle}M_i$, where $M_i=f_i(\varnothing)$.
+
+\newpage
+For any $i\ne j$, the two masks must agree off $\{i,j\}$ because the matched edges share a square. Also $j\in M_i$ if and only if $i\in M_j$. Indeed, the directed square identity equates the change of the $i$-increment across $j$ to the change of the $j$-increment across $i$. Flipping exactly one of these two bits would negate only one side. The resulting equation is not a formal identity, as is seen by assigning worth one only at the top of that square.
+
+For each coordinate $k$, its membership in $M_i$ is therefore independent of $i\ne k$. The second condition makes all these membership bits equal, also when $n=2$. Either all masks are empty or $M_i=N\setminus\{i\}$ for all $i$. The matched increments then agree within $\eta$ with those of $v$ or, respectively, of $v^*$. Sum along any path from $\varnothing$ to $S$ adding one player at a time.
+\end{proof}
+
+\head{5. Scope and related work}
+Theorem 3 has a close precedent in generic unlabeled rigidity. Regard the coalition worths as points on a line. After discarding signs and labels, their edge lengths on the cube fall within the one-dimensional, three-connected case discussed by Gortler, Theran and Thurston [6] for $n\ge3$. Their work builds on Whitney's theorem. The signed square argument above uses direction labels and gives an explicit finite separation and error bound. We do not claim a new general rigidity principle.
+
+Theorem 1 covers degeneracies without separation. It is an exact information statement. The number of two-block experiments already grows exponentially. Rare events, rounding and the estimation of a variance from data raise additional questions. In particular, an arbitrarily small nonzero residual can join components, so using a noisy sign estimate near zero calls for care.
+
+For example, in the four-player construction retain just the first two pair splits with residuals $(1,1)$ in one game and $(1,-1)$ in another. Give both games an additional singleton split with residual $\epsilon>0$. This connects the graph in each game. Even after choosing the better global orientation the games remain distance $2$ apart in sup norm. Yet as $\epsilon\to0$ all observed laws converge weakly to common limits by Theorem 1 and the finite number of orders. Thus exact identification up to global duality on the connected class does not give a uniform continuous inverse there.
+
+\head{References}
+{\small\setlength{\parindent}{0pt}
+[1] L.~S. Shapley (1953). A value for $n$-person games. \emph{Contributions to the Theory of Games II}, 307--317.
+
+[2] G.~Owen (1977). Values of games with a priori unions. \emph{Mathematical Economics and Game Theory}, 76--88.
+
+[3] V.~Kargin (2005). \href{https://doi.org/10.1142/S0219198905000685}{Uncertainty of the Shapley value}. \emph{International Game Theory Review} 7, 517--529.
+
+[4] B.~Alexeev, A.~S. Bandeira, M.~Fickus and D.~G. Mixon (2014). \href{https://arxiv.org/abs/1210.7752}{Phase retrieval with polarization}. \emph{SIAM Journal on Imaging Sciences} 7, 35--66.
+
+[5] E.~C. Milner (1968). \href{https://doi.org/10.1112/jlms/s1-43.1.204}{A combinatorial theorem on systems of sets}. \emph{Journal of the London Mathematical Society} 43, 204--206.
+
+[6] S.~J. Gortler, L.~Theran and D.~P. Thurston (2019). \href{https://arxiv.org/abs/1806.08688}{Generic unlabeled global rigidity}. \emph{Forum of Mathematics, Sigma} 7, e21. See Remark 1.6 and \S5.\par}
+\credit
+\end{document}

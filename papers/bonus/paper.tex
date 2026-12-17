@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=26mm,right=26mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\head}[1]{\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\titleblock}[1]{{\centering\LARGE #1\par}\vspace{6pt}{\centering 17 December 2026\par}\vspace{10pt}}
+\newcommand{\credit}{\vfill\noindent{\footnotesize\emph{Draft for review.} OpenAI Codex developed the arguments, drafted the text and wrote the \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Bonus}{Lean proof of the main result}. Independent review and priority checks remain open.\par}}
+\raggedbottom
+\hypersetup{pdftitle={Who gets the bonus? A characterization of the Shapley allocation law}}
+\begin{document}
+\titleblock{Who gets the bonus?\\A characterization of the Shapley allocation law}
+
+\begin{abstract}
+A rule assigns a lottery over payoff vectors to every finite transferable utility game. Suppose adding a bonus for completing a coalition allows the two lotteries to be matched so that one member receives the entire increase. Each comparison can use its own matching. Starting from zero, this condition forces a single probability law on dividend selectors to work for all games. Nonnegative payouts on anonymous voting games force the selectors to be orders. Symmetry in one further game forces uniform orders. Thus the axioms determine the full joint distribution whose expectation is the Shapley value. For imperfect matchings we determine the optimal order of the error bound.
+\end{abstract}
+
+\head{1. A local test of a random allocation}
+Fix $n\ge2$ and a labeled player set $N$ of size $n$. A game is a function $v:2^N\to\R$ with $v(\varnothing)=0$. Let $F(v)$ be a Borel probability law on $\R^N$. For nonempty $T\subseteq N$ write $u_T(S)=\mathbf1_{\{T\subseteq S\}}$. Adding $t u_T$ pays a bonus of $t$ whenever all members of $T$ participate. Write $e_i$ for the unit vector paying player $i$.
+
+For example, if a project adds a reward of ten for securing both a designer and an engineer, the following test asks whether the old and new payout lotteries can be paired so that every matched outcome adds ten to one of those two people. Which person receives it may depend on the outcome.
+
+\begin{enumerate}
+\item[\textbf{Z.}] \textbf{Zero.} $F(0)$ pays zero with probability one.
+\item[\textbf{B.}] \textbf{Indivisible bonus.} For every $v,T$ and $t>0$ there is a joint realization $X\sim F(v)$, $Y\sim F(v+t u_T)$ with
+\[
+             Y-X\in\{t e_i:i\in T\}\quad\text{almost surely}.
+\]
+\item[\textbf{Q.}] \textbf{Voting.} For each quota $k=1,\ldots,n$, every player is paid a nonnegative amount almost surely in the game $q_k(S)=\mathbf1_{\{|S|\ge k\}}$.
+\item[\textbf{S.}] \textbf{Symmetry.} In the game $b(S)=\binom{|S|}{2}$, the payout law is invariant under permuting player labels.
+\end{enumerate}
+
+For an order $\pi$, let $P_i^\pi$ denote the players before $i$ and put
+\[
+       M_i^\pi(v)=v(P_i^\pi\cup\{i\})-v(P_i^\pi).
+\]
+\begin{thm}\label{main}
+The only rule satisfying \textbf{Z}, \textbf{B}, \textbf{Q}, \textbf{S} is the law of $M^\pi(v)$ under a uniform order. Without \textbf{S} the rules are exactly the laws obtained from an arbitrary fixed distribution over orders. That distribution is unique.
+\end{thm}
+\noindent In particular, efficiency in every realization, linearity of the mean, and a common randomization for every game all follow. The axioms specify no common source of randomness.
+
+\newpage
+\head{2. From separate matchings to one random selector}
+Write $v=\sum_{T\ne\varnothing}a_T u_T$. The dividends $a_T$ are uniquely determined by subtracting the dividends of proper subsets from $v(T)$ in increasing order of size. A selector $\sigma$ chooses one member $\sigma(T)\in T$ for every nonempty coalition. Its allocation is
+\[
+                 A_\sigma(v)=\sum_T a_T e_{\sigma(T)}.
+\]
+These are the familiar selector allocations [3]. The question is whether the same random selector can represent the rule across different games.
+
+\begin{thm}\label{lift}
+Under \textbf{Z} and \textbf{B}, there exists a unique probability measure $\mu$ on selectors for which $F(v)$ is the law of $A_\sigma(v)$, $\sigma\sim\mu$, for every $v$. Conversely every such law satisfies both tests.
+\end{thm}
+
+\begin{proof}
+Put $m=2^n-1$ and enumerate the coalitions by $j=0,\ldots,m-1$. We may decrease a dividend by reversing its matching. Starting at zero, change each dividend once to reach $v$. Thus the support of $F(v)$ is contained in the finite set of selector allocations. In particular every coordinate is bounded by $L(v)=\sum_T|a_T|$. These assertions follow inductively along the path.
+
+First fix any finite list of games. Choose $D>2\max_v L(v)$, positive, and take the auxiliary game $z$ with dividends $D2^j$. Its payout $X$ uniquely identifies a selector $\sigma$, since each coordinate divided by $D$ records in binary the coalitions assigned to that player.
+
+For any target $v$ in the list, start at $z$ and replace each dividend $D2^j$ once by $a_j$. Match the lotteries along the path. Such a path can be sampled by drawing each next outcome conditional on the current one in the prescribed two-law matching. If $\tau(j)$ receives the signed change at step $j$, the terminal payout is
+\[
+       Y=A_\sigma(z)-A_\tau(z)+A_\tau(v).
+\]
+Every coordinate of $A_\sigma(z)-A_\tau(z)$ is a multiple of $D$. Yet its absolute value is at most $2L(v)<D$, since both $Y$ and $A_\tau(v)$ obey the bound. It vanishes. Binary uniqueness gives $\tau=\sigma$, hence $Y=A_\sigma(v)$. The law decoded at $z$ works for every target on the list.
+
+Include the fixed game with dividends $2^j$ on every list. Its allocations distinguish all selectors, so it fixes their probabilities uniquely, independently of the list. Taking one additional arbitrary target proves the assertion. Conversely, sampling one selector for both games pays the entire change to $\sigma(T)$.
+\end{proof}
+
+\noindent
+This argument works also for integer games and bonuses of every positive integer size, by taking $D$ integral. The auxiliary game can be very large.
+
+\head{If only monotone games are allowed}
+Both exact theorems still hold. For an arbitrary game $v$ choose $c\ge0$ so large that $v_c(S)=v(S)+c|S|$ is increasing with inclusion. Define the extended payout by subtracting $c$ from each coordinate of a draw from $F(v_c)$. The result is independent of $c$, since raising it adds one singleton bonus at a time, each paid deterministically to its own player by \textbf{B}. A common $c$ for both sides of any comparison proves \textbf{B} for the extension. It agrees with the original rule on monotone games, including all tests.
+
+\newpage
+\head{3. Why voting forces orders}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use Theorem~\ref{lift}. Every selector of positive probability passes all the voting tests at once. Fix one. The game $q_k$ has integer dividends by the recursion, so $A_\sigma(q_k)$ is integral. Its coordinates sum to $q_k(N)=1$ and are nonnegative. Thus exactly one player receives the unit.
+
+The sum of all quota games is the additive game $S\mapsto |S|$, whose singleton dividends pay one to every player. Linearity of $A_\sigma$ therefore makes each player the winner of exactly one quota. Let $r_i$ denote the quota won by $i$. The ranks $r_i$ are a permutation of $1,\ldots,n$.
+
+To determine every choice by the selector, use the following count of $k$-subsets by their last element in any ordering of $S$.
+\[
+ \sum_{|T|=k}u_T(S)=\binom{|S|}{k}
+     =\sum_{\ell=1}^n\binom{\ell-1}{k-1}q_\ell(S).
+\]
+Applying $A_\sigma$ at coordinate $i$ gives
+\[
+       \#\{T: |T|=k,\ \sigma(T)=i\}
+                   =\binom{r_i-1}{k-1}.
+\]
+The highest rank must therefore win every $k$-set containing it. Descend through the ranks. Once all sets containing a higher rank have been assigned, precisely $\binom{r_i-1}{k-1}$ sets containing $i$ remain available to it, and it must win them all. This holds for each $k$. Hence $\sigma(T)$ is always the last member of $T$ in rank order $\pi$.
+
+In a unanimity game the marginal vector awards the unit to exactly that last member. Linearity now gives $A_\sigma(v)=M^\pi(v)$ for every game. Conversely every order pays the unit in $q_k$ to the player at rank $k$. Finally $M_i^\pi(b)=r_i-1$. This vector records the entire order. Its possible values form a single orbit under relabeling, so \textbf{S} makes all $n!$ orders equally likely. Uniform orders satisfy all four tests.
+\end{proof}
+
+\head{The distribution contains more information than the mean}
+For $n\ge4$, choosing uniformly among even orders gives the Shapley mean in every game. Given an exact predecessor set for a focal player, at least one side of the player contains two others. Swapping two on that side pairs up the two parities while keeping the predecessor set fixed. Thus even the entire separate law of each player's payout agrees with uniform orders in every game. In $b$, however, one half of the possible rank vectors disappear.
+
+A second example isolates the voting condition. Choose the member of each coalition independently and uniformly. This gives the Shapley mean by the unanimity basis and satisfies \textbf{Z}, \textbf{B}, \textbf{S}. For three players, in $q_2=u_{12}+u_{13}+u_{23}-2u_{123}$ a player chosen by the triple and by neither incident pair is paid $-2$.
+
+\newpage
+\head{4. A bound when the tests are imperfect}
+For laws $P,Q$ let $d_{\rm TV}(P,Q)=\sup_A|P(A)-Q(A)|$, over Borel events. Suppose \textbf{Z} holds and the following relaxations hold uniformly.
+\begin{itemize}
+\item Each bonus comparison has a matching with failure probability at most $\epsilon$. Failure includes a payment of the wrong size.
+\item Each quota game has probability at most $\gamma$ of any negative payout.
+\item The law in $b$ is within $\delta$ in total variation of its average over all player relabelings.
+\end{itemize}
+\begin{prop}
+For every game $v$, writing $U_v$ for the uniform-order marginal law,
+\[
+ d_{\rm TV}(F(v),U_v)
+ \le (2n+5)(2^n-1)\epsilon+n\gamma+\delta.
+\]
+\end{prop}
+\begin{proof}
+Take the $n+2$ targets $v,b,q_1,\ldots,q_n$, and $z$ as in Theorem~\ref{lift}. Sample one path from zero to $z$, then from that same payout at $z$ a path to each target. This is possible using conditional probability kernels on Euclidean space. With $m=2^n-1$, each path uses at most $m$ comparisons. Also, each target separately has probability at most $m\epsilon$ of exceeding its coordinate bound, using a separate path from zero to prove that marginal estimate.
+
+By a union bound, except with probability at most $(2n+5)m\epsilon+n\gamma$, all sampled comparisons succeed, all targets obey their bounds, and all voting payouts are nonnegative. On this event the binary decoding argument applies simultaneously and the quota argument forces one common order.
+
+From the sampled $b$ payout read off the order if it is a rank vector shifted by one. Otherwise draw an independent uniform order. This map sends a symmetrized input law to the uniform order law by permutation invariance. Thus on the actual input the resulting order law is within $\delta$ of uniform, since random maps contract total variation. The induced payout in $v$ equals the sampled $v$ payout on the good event. The coupling bound and triangle inequality finish the proof.
+\end{proof}
+
+\noindent
+The bound concerns probabilities of failed comparisons. It need not be informative for large $n$, and gives no moment control on unbounded failure payouts.
+
+\head{Relation to earlier work}
+The expectation is Shapley's value [1]. Weber [2] studies probabilistic values and random orders. Derks, Haller and Peters [3] develop selector allocations and their convex hull. The bonus axiom includes invariance of outsiders under a change in a unanimity dividend, related to coalitional strategic equivalence [4]. It additionally constrains the joint before-and-after payout. Our argument concerns the passage from separate local couplings to a unique probability measure on selectors, and the use of anonymous quota tests to restrict its support. Priority for these steps needs independent review.
+
+\newpage
+\head{5. The error bound has optimal order in $n$}
+We show that the factor of order $n2^n$ multiplying $\epsilon$ is necessary even when the other tests hold exactly. Suppose $n\ge8$. Write $r=\lfloor n/8\rfloor$, $R=2^{n-3}$. We construct a rule passing the relaxed bonus test with some game $z$ satisfying
+\[
+         d_{\rm TV}(F(z),U_z)=\min\{1,rR\epsilon\}.
+\]
+
+Draw a uniform order $\pi$ and use rank numbers to identify players. The ordinary selector always picks the highest rank present. For each $s\in\{2,4,\ldots,2r\}$ form a modified selector. Set
+\[
+      A_s=\{1,\ldots,s-2\}\cup\{n-1,n\}.
+\]
+Precisely on coalitions $T$ containing the top two ranks and contained in $A_s$, move the choice from $n$ to $n-1$. The amount moved on a game $v$ is
+\[
+ \sum_{\{n-1,n\}\subseteq T\subseteq A_s}a_T
+   =v(A_s)-v(A_s\setminus\{n\})-v(A_s\setminus\{n-1\})
+     +v(A_s\setminus\{n-1,n\}).
+\]
+In $q_k$ it is zero except for $k=s-1,s$, when it is respectively $-1,1$. On $q_s$ the payout to rank $n$ is negative. Each modified selector therefore fails to be an order selector.
+
+Let $d$ count unequal dividend coordinates and $B_s=\{q_{s-1},q_s\}$. These pairs are separated by distance at least $2^{n-1}$. Indeed, the dividend of $q_k$ at size $\ell\ge k$ is $(-1)^{\ell-k}\binom{\ell-1}{k-1}$ by inclusion--exclusion and Pascal's identity. For $\ell\ge\lceil n/2\rceil$ these absolute values strictly increase through $k\le2r\le n/4$. At least half of all subsets have such sizes.
+
+Independently of $\pi$, choose modification $s$ with probability
+\[
+        \lambda_s(v)=\min\{1/r,\epsilon R,\epsilon\, d(v,B_s)\},
+\]
+using the ordinary selector with the remaining probability. Here $d(v,B_s)$ is the minimum distance to its two games. This passes \textbf{Z} and \textbf{Q} since each harmful modification has zero weight at its offending quotas. Uniform relabeling by $\pi$ gives \textbf{S}.
+
+A change to one dividend affects at most one weight, by at most $\epsilon$. Indeed a weight can change only if one endpoint is at distance less than $R$ from its pair, and the pair separation exceeds $2R+1$. Match the branch choices with identical indices except for the changed probability mass, and use the same order. Whenever the branches match, the bonus test succeeds.
+
+Finally choose $z$ with dividends $D2^j$ as in Section 2, taking $D$ greater than every absolute quota dividend. All weights are maximal and every modified selector yields a payout outside the ordinary order support by binary uniqueness. The total variation distance equals their combined probability, proving the assertion.
+
+\newpage
+\head{6. What must the bonus test cover?}
+The ability to test a whole change of arbitrary size is essential to the integer version of the argument. Suppose we only compare integer games differing by \emph{one} unit of one dividend. Here is a rule passing these comparisons and the voting and symmetry tests, while differing from the uniform-order allocation law.
+
+Draw a uniform order $\pi$. Pay all dividends other than $a_N$ to the last member of the corresponding coalition. Choose an integer $K\ge1$ greater than the absolute grand-coalition dividend in every quota game and in $b$. For $a_N\le K$ pay the entire signed dividend to the last player. For $a_N>K$ give the first $K$ units to the last player and the excess to the first player.
+
+Using the same order in both games couples every one-unit change correctly. All test games are unchanged, and the rule is invariant under relabeling. But in $(K+1)u_N$ two distinct players are paid with certainty, so the single bonus of $K+1$ cannot be matched to the zero game as required by \textbf{B}.
+
+\head{Indivisible objects}
+Consider the ownership model in [5]. Each object has a nonempty team of owners $T$ and contributes $u_T$ to the game. The uniform order awards the object to its last owner. This realizes the Shapley mean and gives every coalition at least the number of objects it owns outright, since every such object goes to one of its members. It can still distribute very unevenly. For $K$ objects with the same team, \textbf{Z} and \textbf{B} alone force all $K$ to go to one person. Thus requiring an intact bonus for every possible batch precludes any uniform bound on the discrepancy from equal shares within a batch of two or more owners. The full characterization uses games beyond this ownership model.
+
+\head{A three-player illustration}
+For players $1,2,3$ consider the game with dividends one on $12$, two on $23$, three on $123$, and zero elsewhere. The six equally likely orders give
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+Order & $123$ & $132$ & $213$ & $231$ & $312$ & $321$\\
+\midrule
+Payout & $(0,1,5)$ & $(0,6,0)$ & $(1,0,5)$ & $(4,0,2)$ & $(0,6,0)$ & $(4,2,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The mean is $(3/2,5/2,2)$. The chance of player 2 receiving everything is $1/3$. Adding a bonus of ten on $12$ sends it to player 2 for orders $123,132,312$, and to player 1 for the other three. This coupling is just one of many comparisons that the theorem makes compatible through a common order.
+
+\head{References}
+{\small\setlength{\parindent}{0pt}
+[1] L.~S. Shapley (1953). A value for $n$-person games. \emph{Contributions to the Theory of Games II}, 307--317.
+
+[2] R.~J. Weber (1988). \href{https://doi.org/10.1017/CBO9780511528446.008}{Probabilistic values for games}. In A.~E. Roth, ed., \emph{The Shapley Value}, 101--120.
+
+[3] J.~Derks, H.~Haller and H.~Peters (2000). \href{https://doi.org/10.1007/s001820050003}{The selectope for cooperative games}. \emph{International Journal of Game Theory} 29, 23--38.
+
+[4] A.~Casajus and F.~Huettner (2008). \href{https://home.uni-leipzig.de/casajus/texts/m\%3Dcse.pdf}{Marginality is equivalent to coalitional strategic equivalence}. Manuscript.
+
+[5] M.~Czarnecki, M.~Korniak, O.~Skibski and P.~Skowron (2025). \href{https://arxiv.org/abs/2510.24906}{Fair indivisible payoffs through Shapley value}. arXiv:2510.24906.\par}
+\credit
+\end{document}

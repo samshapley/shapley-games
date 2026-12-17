@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=26mm,right=26mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\head}[1]{\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\titleblock}[1]{{\centering\LARGE #1\par}\vspace{6pt}{\centering 17 December 2026\par}\vspace{10pt}}
+\newcommand{\credit}{\vfill\noindent{\footnotesize\emph{Draft for review.} OpenAI Codex developed the arguments, drafted the text and wrote the \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Uncertainty}{Lean proof of the main result}. Independent review and priority checks remain open.\par}}
+\raggedbottom
+\hypersetup{pdftitle={How much can Shapley uncertainty cancel?}}
+\begin{document}
+\titleblock{How much can Shapley uncertainty cancel?}
+
+\begin{abstract}
+Kargin asked whether the variance of a player's marginal contribution to a sum of two superadditive games admits a positive lower bound relative to the sum of the individual variances. We prove the bound $2/(n+1)$ and determine the optimal constant. The displayed bound is sharp except when $n$ is a power of two. The proof reduces the sharp constant to a problem of splitting the mass of the nonempty predecessor sets as evenly as possible. We also give a bound for an arbitrary number of games.
+\end{abstract}
+
+\head{1. A common minimum prevents complete cancellation}
+Let $v$ be a transferable utility game on $n\ge2$ players with $v(\varnothing)=0$. Fix a player $i$. For a uniformly random order of the players let $S$ be the set preceding $i$. Put
+\[
+ D_v=v(S\cup\{i\})-v(S),\qquad U(v)=\Var D_v.
+\]
+The mean of $D_v$ is the Shapley value [1]. Its variance measures variation with the order [2]. All games below use the \emph{same} order. In particular $D_{v+w}=D_v+D_w$. Kargin's 2003 preprint uses variance as the uncertainty. In the later formulation using standard deviations, take square roots of our variance inequalities.
+
+\begin{thm}\label{basic}
+For any two superadditive games $v,w$ on the same players,
+\[
+ U(v+w)\ \ge\ \frac{2}{n+1}\bigl(U(v)+U(w)\bigr).
+\]
+\end{thm}
+
+\begin{proof}
+Write $f=D_v-v(\{i\})$, $g=D_w-w(\{i\})$, $H=f+g$, $a=\E f$, $b=\E g$. Superadditivity makes $f$ and $g$ nonnegative. Both vanish when $i$ comes first, an event of probability $p=1/n$. Expanding the variances gives
+\begin{align*}
+ &(1+p)\Var H-2p(\Var f+\Var g)\\
+ &\quad=(1-p)\E H^2-(\E H)^2 + p(a-b)^2+4p\,\E(fg).
+\end{align*}
+The first two terms together are nonnegative by Cauchy--Schwarz applied to $H$ and the indicator that $i$ does not come first. The other terms are nonnegative individually. Subtracting constants leaves variances unchanged.
+\end{proof}
+
+This proves Conjecture 4.1 of [2] with coefficient $2/(n+1)$ and Conjecture 1, equation (27) of the author's later manuscript [3], with coefficient $\sqrt{2/(n+1)}$. Whether the conjecture has also been resolved elsewhere is a separate bibliographic question.
+
+\newpage
+\head{2. The sharp constant for any finite predecessor law}
+Consider a probability law on subsets of the other players, of which $\varnothing$ has mass $0<p<1$. Write $q=1-p$. Partition the positive-mass nonempty sets into two families. Let $a,b$ now denote their probabilities, $a+b=q$. Choose a partition minimizing $|a-b|$ and put
+\[
+ \rho=\sqrt{\frac{ab}{(1-a)(1-b)}}.
+\]
+An empty family is permitted. All variances in this section use this predecessor law.
+
+\begin{thm}\label{sharp}
+The largest coefficient $C$ valid for all superadditive games in
+$\ U(v+w)\ge C\bigl(U(v)+U(w)\bigr)\ $ is $C=1-\rho$.
+\end{thm}
+
+\begin{proof}
+First, every nonnegative function $f$ of $S$ with $f(\varnothing)=0$ is an excess marginal of a superadditive game. Extend it by zero on unused sets. For $T$ excluding $i$ put
+\[
+ v(T)=M|T|^2,\qquad v(T\cup\{i\})=M|T|^2+f(T),
+ \qquad M\ge\max_S f(S).
+\]
+When disjoint coalitions contain respectively $s,t$ other players, the quadratic part gains $2Mst$. This covers any decrease in $f$ if $s,t>0$. If either count vanishes, the needed inequality follows from $f\ge0$ and $f(\varnothing)=0$.
+
+Fix $H=f+g$. Over the box $0\le f(S)\le H(S)$, the denominator $\Var f+\Var(H-f)$ is convex, being a sum of squared norms after centering. At some vertex it is at least its given value. There $fg=0$ pointwise. A lower bound at all vertices therefore suffices, since the numerator and $H$ are fixed.
+
+Let the disjoint supports have masses $a',b'$. Assign any unused mass outside $\varnothing$ to either side. By Cauchy--Schwarz,
+\[
+ (\E f)^2\le\frac{a'}{1-a'}\Var f,\qquad
+ (\E g)^2\le\frac{b'}{1-b'}\Var g.
+\]
+The product of the two fractions increases when either mass increases. With total $q$ it equals $a'b'/(p+a'b')$, maximized at the attainable split nearest equality. Thus
+\[
+ \Var H=\Var f+\Var g-2\E f\,\E g
+ \ \ge\ (1-\rho)(\Var f+\Var g).
+\]
+For sharpness take the two family indicators, rescaled to have equal variance. All inequalities then bind. If one family must be empty, use one nonconstant indicator and the zero function. The construction above realizes these choices.
+\end{proof}
+
+\newpage
+\head{3. Why powers of two are exceptional}
+Under the Shapley law let $m=n-1$ and $L=\operatorname{lcm}_{1\le k\le m}\binom{m}{k}$. Every level of predecessor sets of size $k$ has mass $1/n$. Within it each set has mass $1/(n\binom{m}{k})$.
+
+\begin{thm}\label{balance}
+The smallest attainable imbalance $\delta=|a-b|$ of the nonempty mass is zero unless $n$ is a power of two, in which case $\delta=1/(nL)$. In particular, with $q=1-1/n$ the optimal variance coefficient is
+\[
+ C_n=1-\sqrt{\frac{q^2-\delta^2}{(2-q)^2-\delta^2}}.
+\]
+\end{thm}
+
+\begin{proof}
+Scale all masses by $n$. Every subset mass is a multiple of $1/L$, and the total to split is $m$. If $m$ is even, choose $m/2$ complete levels. If $m=2r+1$, the closest possible target from below is $t=\lfloor mL/2\rfloor/L$.
+
+Pair level $k$ with level $m-k$ for $1\le k\le r$, leaving level $m$ over. Put $d_k=\binom{m}{k}$. The residues of $1/d_k$ modulo one generate the multiples of $1/L$ modulo one. Indeed the integers $L/d_k$ together with $L$ have gcd one by the definition of the least common multiple. Thus choose $0\le j_k<d_k$ with $\sum j_k/d_k\equiv t\pmod{1}$. Take $j_k$ sets from the first level in each pair. The sum is at most $r$, while $r\le t<r+1$. Fill the nonnegative integer shortfall with at most $r$ unused complete levels. When $r=0$ the target is zero.
+
+Hence the minimum scaled imbalance is zero when $mL$ is even and $1/L$ when it is odd. In characteristic two,
+$(1+x)^m=\prod_{j:\,m_j=1}(1+x^{2^j})$, where $m_j$ are the binary digits of $m$. All coefficients are odd exactly when every bit through the leading bit is one. Thus $mL$ is odd precisely for $m=2^\ell-1$. Undoing the scaling proves the formula by Theorem~\ref{sharp}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Players & Closest masses $(a,b)$ & $2/(n+1)$ & Optimal $C_n$\\
+\midrule
+2 & $(0,1/2)$ & $2/3$ & $1$\\
+3 & $(1/3,1/3)$ & $1/2$ & $1/2$\\
+4 & $(1/3,5/12)$ & $2/5$ & $1-\sqrt{5/14}$\\
+5 & $(2/5,2/5)$ & $1/3$ & $1/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\head{4. Several games and two useful limits}
+\begin{prop}
+For $k\ge2$ superadditive games evaluated at the same random predecessor set with empty-set probability $p>0$,
+\[
+ U\left(\sum_{j=1}^k v_j\right)\ \ge\
+ \frac{kp}{k-1+p}\sum_{j=1}^k U(v_j).
+\]
+If $0<p<1$, a nontrivial equality is possible exactly when the nonempty mass admits a partition into $k$ equally probable parts.
+\end{prop}
+\begin{proof}
+Let $f_j$ be the excess marginals, $H=\sum_j f_j$ and $a_j=\E f_j$. The difference after clearing the denominator is
+\begin{align*}
+ &(k-1)\big[(1-p)\E H^2-(\E H)^2\big]\\
+ &\qquad+kp\,\E\left[H^2-\sum_j f_j^2\right]
+ +p\left[k\sum_j a_j^2-\left(\sum_j a_j\right)^2\right].
+\end{align*}
+The first and third terms are nonnegative by Cauchy--Schwarz, and the second by nonnegativity. At a nontrivial equality, $H$ must be constant and positive off the empty event, at most one $f_j$ can be positive at a time, and all means must agree. Conversely take the indicators of an equal partition and use the realization in Theorem~\ref{sharp}.
+\end{proof}
+
+\head{Convex games}
+For the Shapley law the stronger coefficient $1$ holds for convex games, without requiring symmetry. Give each player an independent uniform arrival time in $[0,1]$. Conditional on the time $t$ of $i$, the other players precede $i$ independently with probability $t$. Supermodularity makes each marginal increasing in the predecessor set. Increasing functions of independent bits have nonnegative covariance. To see this, condition on the last bit and apply induction to the remaining bits. The two conditional means are increasing in the last bit and so have nonnegative covariance as well. Finally the means conditional on $t$ increase with $t$ by the arrival-time coupling. The law of total covariance gives the claim, extending the symmetric case in [2, Proposition 4.7].
+
+\head{Without a common minimum}
+Nonnegative marginals alone do not suffice. For two players use the unanimity game and its dual, which pays one to each nonempty coalition. Each has variance $1/4$ for either player, but the sum is additive and has variance zero.
+
+\head{References}
+{\small\setlength{\parindent}{0pt}
+[1] L.~S. Shapley (1953). A value for $n$-person games. \emph{Contributions to the Theory of Games II}, 307--317.\par
+[2] V.~Kargin (2003). \href{https://arxiv.org/pdf/math/0303379\#page=16}{Uncertainty of the Shapley value}. arXiv:math/0303379, Conjecture 4.1, p.~16.\par
+[3] V.~Kargin (2005). \href{https://doi.org/10.1142/S0219198905000685}{Uncertainty of the Shapley value}. \emph{International Game Theory Review} 7, 517--529. See \href{https://www2.math.binghamton.edu/lib/exe/fetch.php/people/kargin/publications/00068.pdf\#page=9}{author's proof copy, p.~9}.\par}
+\credit
+\end{document}

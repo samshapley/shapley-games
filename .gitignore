@@ -6,3 +6,13 @@ __pycache__/
 .env.*
 *.sqlite
 *.log
+.lake/
+.check/
+build/
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.olean*
+*.ilean
