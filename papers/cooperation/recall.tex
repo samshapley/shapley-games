@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=26mm,right=26mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How much can one round of memory sustain?}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt}
+\newtheorem{thm}{Theorem}
+\newcommand{\head}[1]{\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\TL}{\mathrm{TL}}
+\newcommand{\TR}{\mathrm{TR}}
+\newcommand{\BL}{\mathrm{BL}}
+\newcommand{\BR}{\mathrm{BR}}
+\newcommand{\capc}{C_\beta}
+\newcommand{\original}{\href{https://math.huji.ac.il/raumann/pdf/Long-Term\%20Competition.pdf\#page=15}{p.~409}}
+\raggedbottom
+\begin{document}
+{\centering\LARGE How much can one round of memory sustain?\par
+\vspace{6pt}\large A supplement to \emph{Credible punishment in the Aumann--Shapley repeated game}\par
+\vspace{5pt}\normalsize 17 December 2026\par}
+
+\begin{abstract}
+The correction to Aumann and Shapley's example gives a higher threshold for their particular punishment rule. We show that every pure stationary rule based on the last pair of actions requires this threshold. Private randomization recovers the lower threshold exactly up to an explicit cost ceiling. Only one of the four possible last pairs needs randomization.
+\end{abstract}
+
+\head{1. The boundary}
+Use the binary game of [1, \S5]. The row action $x$ is T or B, coded $0,1$. The column action $y$ is L or R, also coded $0,1$. Payoffs are $x-py$ and $1-x-cy$ with $p,c>0$. Actions are simultaneous. Both players observe the realized pair. Discounted sums start at weight one with factors $\alpha,\beta\in(0,1)$. Set
+\[
+ H=\frac1{1-\beta},\qquad K=\beta H,\qquad
+ \capc=\frac{\beta}{(1-\beta)(2+\beta)+2\sqrt{1-\beta}} .
+\]
+Each player's strategy prescribes a fixed probability after each last pair. The players randomize independently. They see past actions, and the coins stay private. Initially and after $\TL$ they prescribe $\TL$. Deviations may use the entire public history. For related work on one-period recall and the role of mixing, see [2,3].
+
+\begin{thm}
+A subgame-perfect equilibrium sustaining $\TL$ forever in this class exists precisely in the following cases.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Punishment strength & Pure prescriptions & Randomization permitted\\
+\midrule
+$\alpha p<1$ & Impossible & Impossible\\
+$1\le\alpha p<1+\alpha$ & Impossible & $c\le\capc$\\
+$1+\alpha\le\alpha p$ & $c\le K$ & $c\le K$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thm}
+
+\noindent
+With unrestricted histories the companion note gives $\alpha p\ge1$ and $c\le K$. Here $\capc/K=\sqrt{1-\beta}/(2+(2+\beta)\sqrt{1-\beta})$. This fraction tends to zero as the column player becomes patient, even though both cost ceilings diverge.
+
+\head{An example at the boundary}
+Take $\alpha=1/2$, $\beta=3/4$, $p=20/7$, $c=4/9=\capc$. After $\TL$ or $\TR$ play $\TL$, after $\BL$ play $\BR$, and after $\BR$ choose B with probability $2/3$ and R with probability $1/2$. In last-pair order $\TL,\TR,\BL,\BR$ the values are
+\[
+ U=(0,0,-18/7,-10/7),\qquad W=(4,4,8/9,16/9).
+\]
+At $\BR$ both players are indifferent. Any higher cost rules out cooperation with one period of recall at these discount factors and this $p$.
+\newpage
+\head{2. Necessity}
+
+Write $U_s,W_s$ for the two values starting next round after observing pair $s$. The last pair determines these values, since it determines every future transition. At $\TL$ the values are $0,H$. At any $s$ we have $0\le W_s\le H$, since playing L forever guarantees zero and stage payoffs are at most one.
+
+After any last pair the players must play a Nash equilibrium of the \emph{same} matrix of current payoffs plus continuations [4]. With a separate entry for each player it is
+\[
+\begin{array}{c|cc}
+  &\mathrm{L}&\mathrm{R}\\ \hline
+\mathrm{T}&(0,H)&(-p+\alpha U_{\TR},t)\\
+\mathrm{B}&(A,\beta W_{\BL})&(B,z)
+\end{array}
+\qquad
+\begin{aligned}
+ A&=1+\alpha U_{\BL}, & B&=1-p+\alpha U_{\BR},\\
+ t&=1-c+\beta W_{\TR}, & z&=-c+\beta W_{\BR}.
+\end{aligned}
+\]
+Following the prescriptions in this matrix must give $U_s,W_s$ at each $s$. These tests are also sufficient. Against any unilateral deviation, sum the one-round inequalities with discount weights. All intermediate values cancel, and boundedness makes the terminal term vanish.
+
+The general binary conditions $\alpha p\ge1$, $c\le K$ follow from the companion note. Indeed, if $c>K$, R is strictly worse than L in every subgame, even with the largest possible continuation advantage. When $\alpha p<1$, playing B forever gains at least $1+\alpha(1-p)/(1-\alpha)>0$.
+
+\head{Why the row player must mix}
+Suppose $\alpha p<1+\alpha$. At $\TL$ the row incentive gives $A\le0$, so $U_{\BL}\le-1/\alpha$. A negative row value requires positive probability of R, since against L the row player can get zero. This in turn requires positive probability of B, since $t\le H-c<H$. Therefore $U_{\BL}$ is a weighted average of $A$ and $B$. Since $A>U_{\BL}$, we obtain $B\le U_{\BL}$. The inequality $1-p+\alpha U_{\BR}\le-1/\alpha$ implies $U_{\BR}<0$ in this strip. Thus R and B both have positive probability after $\BR$ as well.
+
+At both $\BL$ and $\BR$, R must earn the equilibrium payoff. Hence $W_{\BL},W_{\BR}$ are weighted averages of $t,z$. Since $z<W_{\BR}$, we have $z<W_{\BR}\le t$, and consequently $z\le W_{\BL}$. Put $q=\Pr(\mathrm{B}\mid\BR)$. We have $0<q<1$, since $q=1$ would imply $W_{\BR}=z$. This rules out pure strategies.
+
+\head{Why mixing is limited}
+At $\BR$, optimality of R gives
+\[
+ (1-q)c\le (1-q)(H-t)\le q(z-\beta W_{\BL})\le q(1-\beta)z.
+\]
+Thus $z>0$ and $q\ge c/D$ for $D=c+(1-\beta)z$. Since $z<t\le H-c$,
+\[
+  W_{\BR}=(1-q)t+qz \le
+  \frac{(1-\beta)z(H-c)+cz}{D}=\frac{z(1+\beta c)}{D}.
+\]
+\newpage
+Using $\beta W_{\BR}=z+c$, the last inequality becomes $F(z)\ge0$, where
+\begin{align*}
+ F(z)&=\beta z(1+\beta c)-\big[c+(1-\beta)z\big](z+c)\\
+     &=\big[\beta-c\big((1-\beta)(2+\beta)+2\sqrt{1-\beta}\big)\big]z
+          -\big(\sqrt{1-\beta}\,z-c\big)^2 .
+\end{align*}
+As $z>0$, this forces $c\le\capc$.
+
+\head{3. Attainment}
+Use the example's pattern, with probabilities $q,r$ of B and R after $\BR$. After $\TL$ or $\TR$ play $\TL$, and after $\BL$ play $\BR$. When $\alpha p\ge1+\alpha$ and $c\le K$, take $q=r=0$. The values after $\BL$ are then $1-p,K-c$. At a $\TL$ prescription the row deviation earns $1+\alpha(1-p)\le0$. When $\BR$ is prescribed the row prefers B by one, and the column receives $K-c\ge\beta(K-c)$ by playing R. The column receives its maximum at $\TL$.
+
+Now suppose $1\le\alpha p<1+\alpha$ and $c\le\capc$. Since $F(0)<0$ and $F(c/\sqrt{1-\beta})\ge0$, choose a positive root $z$ and set
+\[
+ q=\frac{c}{c+(1-\beta)z},\qquad W_{\BL}=z,\qquad W_{\BR}=(z+c)/\beta.
+\]
+At $\BR$ both column actions give $W_{\BR}$. Indeed $(1-q)c=q(1-\beta)z$ ensures indifference, and $F(z)=0$ gives the prescribed value. At $\BL$, R earns $z\ge\beta z$. Elsewhere L earns $H$.
+
+For the row player choose $0\le r\le1$ solving
+\[
+ \alpha p=\frac{1+\alpha(1-r)}{E},\qquad E=1-(1-\alpha)r(1-r).
+\]
+The right side is continuous with endpoints $1+\alpha$ and $1$. Set $U_{\BR}=-pr$ and $U_{\BL}=B=1-p-\alpha pr$. Substitution gives
+\[
+ EA=-r(1-r),\qquad E(B+p)=(1-r)^2,\qquad (1-r)A+rB=-pr.
+\]
+Thus T is optimal against L, B is optimal against R, and both are optimal against the mixture at $\BR$. All values and incentives hold, including at the endpoints.\hfill$\square$
+
+\head{Sources and scope}
+{\small\setlength{\parindent}{0pt}
+[1] R.~J. Aumann and L.~S. Shapley (1994). \href{https://math.huji.ac.il/raumann/pdf/Long-Term\%20Competition.pdf\#page=10}{Long-Term Competition}, \S5 and the correction on \original.
+
+[2] M.~Barlo, G.~Carmona and H.~Sabourian (2009). \href{https://doi.org/10.1016/j.jet.2008.04.003}{Repeated games with one-memory}. The binary action sets here have isolated points. See also their \href{https://openresearch.surrey.ac.uk/view/delivery/44SUR_INST/12139307440002346/13140615430002346}{2008 manuscript}, \S3.
+
+[3] P.~K. Dutta and P.~Siconolfi (2010). \href{https://business.columbia.edu/faculty/research/mixed-strategy-equilibria-repeated-games-one-period-memory}{Mixed strategy equilibria in repeated games with one-period memory}. Their abstract concerns total mixing. Here the prescribed path is pure.
+
+[4] K.~Berg and G.~Schoenmakers (2017). \href{https://doi.org/10.3390/g8040047}{Construction of subgame-perfect mixed-strategy equilibria in repeated games}, \S3.1. The continuation matrix method is standard.\par}
+\vfill\noindent{\footnotesize\emph{Draft for review.} OpenAI Codex derived the argument and wrote the text, \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Cooperation}{Lean proofs} and checks. Independent review and priority checks remain open.}
+\end{document}

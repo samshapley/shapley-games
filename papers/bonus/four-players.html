@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets the bonus? · Four players</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #152f36;
+  --paper: #fbfaf6;
+  --line: #becfc9;
+  --accent: #07564e;
+  --warm: #963e1f;
+  --tint: #e9f1ed;
+  --quiet: #415f63;
+}
+* {box-sizing: border-box}
+body {background: var(--paper); color: var(--ink); margin: 0; font: 16px/1.5 system-ui, sans-serif}
+main {margin: 0 auto; max-width: 1030px; padding: 38px 5% 55px}
+header, footer {font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--ink)}
+h1,h2,p,fieldset,legend {margin: 0; padding: 0; border: none}
+h1,h2,.intro,.number {font-family: Georgia, serif; font-weight: normal}
+h1 {font-size: clamp(38px, 6vw, 65px); line-height: 1.06; letter-spacing: -.04em; margin: 18px 0 12px}
+h2 {font-size: 28px; letter-spacing: -.025em; line-height: 1.16; margin: 0 0 12px}
+.intro {font-size: 22px; max-width: 745px}
+section {display: grid; grid-template-columns: 1fr 1.16fr; gap: 5%; border-top: 1px solid var(--line); margin-top: 24px; padding: 24px 0 4px}
+section > * {min-width: 0}
+p+p, p+fieldset, p+label, .options, .small {margin-top: 12px}
+button, select {font: inherit; border: 1px solid #90a8a1; border-radius: 4px; color: var(--accent); background: transparent; padding: 5px 12px; cursor: pointer}
+select {max-width: 100%; width: 100%; margin-top: 6px; background: var(--paper)}
+button[aria-pressed=true] {background: var(--accent); color: white; border-color: var(--accent)}
+button:hover,select:hover {border-color: var(--ink)}
+:focus-visible {outline: 3px solid var(--warm); outline-offset: 3px}
+label, legend {font-size: 14px; font-weight: 640; display: block}
+.options {display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 7px}
+.options button {min-width: 43px; min-height: 38px}
+input[type=range] {accent-color: var(--accent); width: 100%; margin: 8px 0}
+.amount {display: flex; justify-content: space-between; margin-top: 16px}
+output {color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums}
+.payout {background: var(--tint); padding: 18px 20px; align-self: start}
+#order {display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 14px}
+#order div {text-align: center; background: var(--paper); padding: 6px 0 7px}
+#order .winner {background: var(--accent); color: white}
+#order small, #order strong, #order span {display: block}
+#order span {font-family: Georgia, serif; font-size: 33px; line-height: 1.25}
+#order small {font-size: 13px}
+#caption {min-height: 48px; margin-top: 12px}
+#vector {font-variant-numeric: tabular-nums; font-size: 15px}
+#next, #prev {color: var(--ink); background: var(--paper)}
+#prev {margin-right: 6px}
+.small {font-size: 14px; color: var(--quiet)}
+table {border-collapse: collapse; width: 100%; margin: 12px 0; font-variant-numeric: tabular-nums}
+th,td {font-weight: 500; border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: right}
+th {font-size: 14px}
+th:first-child,td:first-child {text-align: left}
+.bars {width: 36%}
+.bars i {display: block; height: 6px; margin: 3px 0; background-color: var(--accent)}
+.bars i+i {background-color: var(--warm)}
+.teal {color: var(--accent)}
+.warm {color: var(--warm)}
+.number {font-size: 38px; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums}
+#joint {margin-top: 13px}
+details {border-top: 1px solid var(--line); padding: 18px 0 23px; margin-top: 24px}
+summary {cursor: pointer; color: var(--accent); font-weight: 550}
+details p {max-width: 830px; margin-top: 12px}
+@media(max-width: 780px) {
+  main {padding: 19px 5% 28px}
+  section {grid-template-columns: 1fr; gap: 20px}
+  .intro {font-size: 20px}
+  .payout {padding: 15px 14px}
+  .bars {width: 28%}
+  td,th {padding: 6px 3px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>Cooperative game theory</span><span>Four players · 24 orders</span></header>
+<h1>Who gets the bonus?</h1>
+<p class="intro">Every pair earns one point. Choose a team that earns an extra reward when its last member arrives. Watch the entire bonus go to one person.</p>
+<noscript>Enable JavaScript to enumerate the 24 orders locally.</noscript>
+<section>
+  <article>
+    <h2>Choose the team</h2>
+    <p>Each arriving player earns one point for each person already there. The base game pays six points in total.</p>
+    <fieldset>
+      <legend>Who must be present for the bonus?</legend>
+      <div class="options" id="team">
+        <button aria-pressed="true">A</button><button aria-pressed="true">B</button>
+        <button aria-pressed="false">C</button><button aria-pressed="false">D</button>
+      </div>
+    </fieldset>
+    <div class="amount"><label for="bonus">Extra reward</label><output for="bonus" id="amount"></output></div>
+    <input type="range" id="bonus" min="0" max="10" step="1" value="5">
+    <p class="small" id="chance"></p>
+  </article>
+  <article class="payout">
+    <h2>Follow one arrival order</h2>
+    <div><button id="prev">Previous</button><button id="next">Next order</button></div>
+    <div id="order"></div>
+    <div role="status"><p id="caption"></p><p id="vector"></p></div>
+    <p class="small" id="oneOrder"></p>
+  </article>
+</section>
+<section>
+  <article>
+    <h2>Change the lottery</h2>
+    <p>Compare uniform arrivals with a rule favoring even orders. An order is even if sorting it into A, B, C, D takes an even number of swaps.</p>
+    <label for="tilt">Relative weight of an even order</label>
+    <select id="tilt">
+      <option value="3">Three times an odd order</option>
+      <option value="0">Only even orders</option>
+      <option value="1">The same as an odd order</option>
+    </select>
+    <div id="joint" role="status"></div>
+    <p class="small">Total variation is the largest difference in probability for any event. You can recover the order from the joint payout by subtracting the bonus from the highest-paid team member and sorting the base payments.</p>
+  </article>
+  <article>
+    <h2>Inspect one player</h2>
+    <fieldset>
+      <legend>Whose payment should we compare?</legend>
+      <div class="options" id="player">
+        <button aria-pressed="true">A</button><button aria-pressed="false">B</button>
+        <button aria-pressed="false">C</button><button aria-pressed="false">D</button>
+      </div>
+    </fieldset>
+    <table aria-label="Payout probabilities">
+      <thead><tr><th>Points</th><th class="bars"></th><th class="teal">Uniform</th><th class="warm">Chosen</th></tr></thead>
+      <tbody id="freq"></tbody>
+    </table>
+    <p id="mean"></p><p class="small" id="same"></p>
+  </article>
+</section>
+<details><summary>Why do the individual probabilities always match?</summary>
+<p>Fix one player and exactly who came before them. Of the other three people, at least two are on the same side of the player. Swapping those two changes parity and preserves the predecessor set. This pairs the even and odd orders without changing that player's marginal contribution. The argument works in every game with at least four players.</p>
+<p>The two rules can still differ on the event that the recovered arrival order is even. Try keeping only even orders and stepping through all 24. The preview shows every order, including those that have zero probability in the chosen lottery.</p>
+<p>For each team and reward, this page subtracts the worth before each arrival from the worth afterward. All statistics use integer counts or weights over the full set of orders. Bar lengths are shown on a common probability scale from zero to one.</p>
+</details>
+<footer><span>Companion to <i>Who gets the bonus?</i></span><span>Exact enumeration · OpenAI Codex</span></footer>
+</main>
+<script>
+"use strict"
+const el = id => document.getElementById(id)
+const names = [..."ABCD"]
+const team = new Set(["A", "B"])
+let player = "A", index = 0
+
+function permutations(xs) {
+  if (!xs.length) return [[]]
+  return xs.flatMap(x => permutations(xs.filter(y => y !== x)).map(tail => [x, ...tail]))
+}
+function even(order) {
+  let inv = 0
+  for (let i = 0; i < order.length; i++) {
+    for (let j = 0; j < i; j++) inv += Number(order[j] > order[i])
+  }
+  return inv % 2 === 0
+}
+const orders = permutations(names)
+function gcd(a,b) { return b === 0 ? Math.abs(a) : gcd(b, a % b) }
+function frac(num, den) {
+  const g = gcd(num, den)
+  return den === g ? String(num/g) : num/g + "/" + den/g
+}
+function worth(prefix, amount) {
+  const n = prefix.length
+  const complete = [...team].every(name => prefix.includes(name))
+  return n*(n-1)/2 + (complete ? amount : 0)
+}
+function outcome(order, amount, tilt) {
+  const earnings = {}
+  let winner = ""
+  for (let i = 0; i < order.length; i++) {
+    earnings[order[i]] = worth(order.slice(0, i+1), amount) - worth(order.slice(0, i), amount)
+    if (team.has(order[i])) winner = order[i]
+  }
+  const parity = even(order)
+  return {
+    order, earnings, winner, parity,
+    weight: parity ? (tilt || 1) : Number(tilt !== 0),
+    vector: names.map(k => earnings[k]).join(", ")
+  }
+}
+function histogram(data, key) {
+  const counts = new Map()
+  for (const d of data) {
+    const k = key(d)
+    const pair = counts.get(k) || [0,0]
+    counts.set(k, [pair[0]+1, pair[1]+d.weight])
+  }
+  return counts
+}
+function tvUnits(hist, total) {
+  let diff = 0
+  for (const [a,b] of hist.values()) diff += Math.abs(a*total - b*orders.length)
+  return diff
+}
+function render() {
+  const amount = Number(el("bonus").value), tilt = Number(el("tilt").value)
+  const data = orders.map(o => outcome(o, amount, tilt))
+  const total = data.reduce((s,d) => s + d.weight, 0)
+  const d = data[index]
+  const individual = name => histogram(data, row => row.earnings[name])
+  for (const button of el("team").children) {
+    const active = team.has(button.textContent)
+    button.setAttribute("aria-pressed", active)
+    button.setAttribute("aria-disabled", active && team.size === 1)
+  }
+  for (const button of el("player").children) {
+    button.setAttribute("aria-pressed", button.textContent === player)
+  }
+  el("amount").textContent = amount + (amount === 1 ? " point" : " points")
+  el("chance").textContent = "Each team member has probability " + frac(1,team.size) +
+    " of being last on the team under either lottery."
+  el("order").innerHTML = d.order.map((name,i) =>
+    '<div class="' + (name === d.winner ? "winner" : "") + '"><strong>' + name +
+    '</strong><span>' + d.earnings[name] + '</span><small>' + i +
+    (name === d.winner ? ' + ' + amount : ' base') + '</small></div>').join("")
+  el("caption").textContent = amount
+    ? d.winner + " completes the team and gets " + amount + (amount === 1 ? " extra point." : " extra points.")
+    : d.winner + " completes the team. The bonus is zero."
+  el("vector").textContent = "Payout in A, B, C, D order is (" + d.vector + ")."
+  el("oneOrder").textContent = "Order " + (index+1) + " of 24 is " + (d.parity ? "even" : "odd") +
+    ". Its probability is 1/24 under uniform arrivals and " + frac(d.weight,total) + " under the chosen rule."
+  const joint = tvUnits(histogram(data, row => row.vector), total)
+  const evenMass = data.filter(row => row.parity).reduce((s,row) => s + row.weight, 0)
+  el("joint").innerHTML = '<div class="number">' + frac(joint,2*orders.length*total) +
+    '</div><p>total variation between the joint payouts.</p><p>Even orders have probability <b>1/2</b> under uniform arrivals and <b>' +
+    frac(evenMass,total) + '</b> under the chosen rule.</p>'
+  const freqs = [...individual(player)].sort(([a],[b]) => a-b)
+  el("freq").innerHTML = freqs.map(([value,[a,b]]) =>
+    '<tr><td>' + value + '</td><td class="bars" aria-hidden="true"><i style="width:' + a*100/orders.length +
+    '%"></i><i style="width:' + b*100/total + '%"></i></td><td class="teal">' + frac(a,orders.length) +
+    '</td><td class="warm">' + frac(b,total) + '</td></tr>').join("")
+  const average = freqs.reduce((s,[v,[count]]) => s + v*count, 0)
+  el("mean").textContent = "The Shapley value for " + player + " is " + frac(average,orders.length) + "."
+  const agree = names.filter(name => tvUnits(individual(name),total) === 0).length
+  el("same").textContent = "The individual payment distributions agree for " + agree + " of 4 players."
+}
+for (const button of el("team").children) {
+  button.onclick = () => {
+    const name = button.textContent
+    if (team.has(name)) {
+      if (team.size === 1) return
+      team.delete(name)
+    } else team.add(name)
+    render()
+  }
+}
+for (const button of el("player").children) {
+  button.onclick = () => { player = button.textContent; render() }
+}
+el("prev").onclick = () => { index = (index + orders.length - 1) % orders.length; render() }
+el("next").onclick = () => { index = (index + 1) % orders.length; render() }
+el("bonus").oninput = render
+el("tilt").onchange = render
+render()
+</script>
+</body>
+</html>

@@ -18,6 +18,51 @@ REQUEST = re.compile(r"^#print axioms\s+([\w.]+)\s*$", re.MULTILINE)
 REPORT = re.compile(r"'([^']+)' depends on axioms:\s*\[([^]]*)\]")
 
 
+def run_lean(args, env, source=None):
+    proc = subprocess.run(
+        ["lean", "-j1", "-M1950", "-DwarningAsError=true", *args],
+        input=source,
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        env=env,
+        text=True,
+    )
+    if proc.returncode or re.search(r"\b(?:error|warning):", proc.stdout):
+        sys.exit(proc.stdout or f"Lean exited with status {proc.returncode}")
+    return proc.stdout
+
+
+def audit_dependencies(modules, env):
+    """Load private and public declarations for every local module."""
+    source = Path("scripts/Audit.lean").read_text(encoding="utf-8")
+    imports = "".join(f"import all {name}\n" for name in sorted(modules))
+    if source.count("import Shapley\n") != 1:
+        sys.exit("Expected exactly one project import in the audit source.")
+    code = source.replace("import Shapley\n", imports)
+    report = run_lean(["--stdin"], env, code)
+    if f"across {len(modules)} project modules." not in report:
+        sys.exit(f"Whole-project audit did not cover the expected modules.\n{report}")
+    print(report.strip(), flush=True)
+
+
+def replay(modules, env):
+    """Replay each new declaration against its file's imports using Lean's kernel."""
+    print("Replaying project modules with leanchecker", flush=True)
+    proc = subprocess.run(
+        ["leanchecker", "--verbose", "Shapley"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=env,
+        check=False,
+    )
+    names = re.findall(r"^replaying (\S+)\s*$", proc.stdout, re.MULTILINE)
+    if proc.returncode or set(names) != modules or len(names) != len(modules):
+        sys.exit(f"Kernel replay failed or covered unexpected modules.\n{proc.stdout}")
+    print(f"Replayed all {len(names)} project modules.")
+
+
 def check():
     os.chdir(ROOT)
     if not os.environ.get("LEAN_PATH"):
@@ -29,7 +74,14 @@ def check():
     done, visiting, reports = set(), set(), {}
     env = dict(os.environ, LEAN_NUM_THREADS="1")
     with TemporaryDirectory(prefix="shapley-") as output:
-        env["LEAN_PATH"] = output + os.pathsep + env["LEAN_PATH"]
+        # Ignore stale copies from a prior lake build of this project.
+        local = (ROOT / ".lake/build/lib/lean").resolve()
+        paths = [
+            p
+            for p in env["LEAN_PATH"].split(os.pathsep)
+            if p and Path(p).resolve() != local
+        ]
+        env["LEAN_PATH"] = os.pathsep.join([output, *paths])
 
         def visit(module):
             if module in done:
@@ -45,19 +97,10 @@ def check():
             print(f"Checking {path}", flush=True)
             target = Path(output) / path.with_suffix(".olean")
             target.parent.mkdir(parents=True, exist_ok=True)
-            proc = subprocess.run(
-                ["lean", "-j1", "-M1950", "-DwarningAsError=true", "-o", target, path],
-                check=False,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                env=env,
-                text=True,
-            )
-            if proc.returncode or re.search(r"\b(?:error|warning):", proc.stdout):
-                sys.exit(proc.stdout)
-            results = REPORT.findall(proc.stdout)
+            output_text = run_lean(["-o", target, path], env)
+            results = REPORT.findall(output_text)
             if len(results) != len(REQUEST.findall(source)):
-                sys.exit(f"Unexpected axiom report from {path}\n{proc.stdout}")
+                sys.exit(f"Unexpected axiom report from {path}\n{output_text}")
             for name, raw in results:
                 axioms = {a.strip() for a in raw.split(",") if a.strip()}
                 if not axioms <= ALLOWED:
@@ -72,11 +115,11 @@ def check():
         main = set(REQUEST.findall(sources["Shapley"].read_text(encoding="utf-8")))
         if not main or not main <= reports.keys():
             sys.exit("Missing axiom reports for principal theorems.")
+        audit_dependencies(done, env)
+        replay(done, env)
     for name in sorted(reports):
         print(f"{name}  {', '.join(sorted(reports[name]))}")
-    print(
-        f"Checked {len(done)} files and audited {len(reports)} distinct declarations."
-    )
+    print(f"Compiled {len(done)} files. Listed {len(reports)} distinct axiom reports.")
 
 
 if __name__ == "__main__":

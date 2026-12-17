@@ -105,6 +105,8 @@ In a unanimity game the marginal vector awards the unit to exactly that last mem
 \head{The distribution contains more information than the mean}
 For $n\ge4$, choosing uniformly among even orders gives the Shapley mean in every game. Given an exact predecessor set for a focal player, at least one side of the player contains two others. Swapping two on that side pairs up the two parities while keeping the predecessor set fixed. Thus even the entire separate law of each player's payout agrees with uniform orders in every game. In $b$, however, one half of the possible rank vectors disappear.
 
+This is an instance of min-wise independence after reversing the orders. See \href{https://webspace.maths.qmul.ac.uk/p.j.cameron/preprints/kMWI.pdf\#page=9}{Cameron and Spiga (2007), Table~1}, and \href{https://arxiv.org/pdf/2612.00325\#page=28}{Uribarri and Matakos (2026), p.~28}. Even full support need not identify uniform orders from symmetry of the mean. Give each even order mass $3/(2n!)$ and each odd order $1/(2n!)$. The mean operator is symmetric on every game, yet a transposition exchanges unequal weights. This contradicts the necessity of right invariance in \href{https://lakshmiraut.github.io/publication/workpaper/2003-01-01_symmetry_axiom_and_haar_measur_unpublished/2003-01-01_Symmetry_Axiom_and_Haar_Measur_unpublished.pdf\#page=15}{Raut, \emph{Symmetry Axiom and Haar Measure}, Theorem~1}.
+
 A second example isolates the voting condition. Choose the member of each coalition independently and uniformly. This gives the Shapley mean by the unanimity basis and satisfies \textbf{Z}, \textbf{B}, \textbf{S}. For three players, in $q_2=u_{12}+u_{13}+u_{23}-2u_{123}$ a player chosen by the triple and by neither incident pair is paid $-2$.
 
 \newpage
@@ -169,7 +171,7 @@ Finally choose $z$ with dividends $D2^j$ as in Section 2, taking $D$ greater tha
 
 \newpage
 \head{6. What must the bonus test cover?}
-The ability to test a whole change of arbitrary size is essential to the integer version of the argument. Suppose we only compare integer games differing by \emph{one} unit of one dividend. Here is a rule passing these comparisons and the voting and symmetry tests, while differing from the uniform-order allocation law.
+Testing only one unit at a time is insufficient in integer games. Suppose we compare games whenever they differ by \emph{one} unit of one dividend. The following rule passes these comparisons and the zero, voting and symmetry tests, yet differs from the uniform-order allocation law.
 
 Draw a uniform order $\pi$. Pay all dividends other than $a_N$ to the last member of the corresponding coalition. Choose an integer $K\ge1$ greater than the absolute grand-coalition dividend in every quota game and in $b$. For $a_N\le K$ pay the entire signed dividend to the last player. For $a_N>K$ give the first $K$ units to the last player and the excess to the first player.
 
@@ -199,7 +201,7 @@ The mean is $(3/2,5/2,2)$. The chance of player 2 receiving everything is $1/3$.
 
 [3] J.~Derks, H.~Haller and H.~Peters (2000). \href{https://doi.org/10.1007/s001820050003}{The selectope for cooperative games}. \emph{International Journal of Game Theory} 29, 23--38.
 
-[4] A.~Casajus and F.~Huettner (2008). \href{https://home.uni-leipzig.de/casajus/texts/m\%3Dcse.pdf}{Marginality is equivalent to coalitional strategic equivalence}. Manuscript.
+[4] Y.~Chun (1989). \href{https://doi.org/10.1016/0899-8256(89)90014-6}{A new axiomatization of the Shapley value}. \emph{Games and Economic Behavior} 1, 119--130. See also A.~Casajus and F.~Huettner (2008), \href{https://home.uni-leipzig.de/casajus/texts/m\%3Dcse.pdf}{Marginality is equivalent to coalitional strategic equivalence}.
 
 [5] M.~Czarnecki, M.~Korniak, O.~Skibski and P.~Skowron (2025). \href{https://arxiv.org/abs/2510.24906}{Fair indivisible payoffs through Shapley value}. arXiv:2510.24906.
 

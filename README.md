@@ -9,9 +9,14 @@ Four working papers on marginal contributions and repeated cooperation. Each pap
 | [How much can Shapley uncertainty cancel?](papers/uncertainty/paper.pdf) | How small can the variance of a player's combined marginal contribution be? | [Argument and scope](papers/uncertainty/) · [Lean](Shapley/Uncertainty/) |
 | [Credible punishment in the Aumann–Shapley repeated game](papers/cooperation/paper.pdf) | Which observable punishment levels can sustain cooperation? | [Argument and scope](papers/cooperation/) · [Lean](Shapley/Cooperation/) |
 
+The cooperation paper has a [supplement on one period of recall](papers/cooperation/recall.pdf). It gives exact thresholds for pure and mixed prescriptions when only the last pair of actions guides the next move.
+
 ## Start with four players
 
-Eight games have the same distribution of marginal payouts under **all 15 partitions**. Only one has a stable division of the total worth. Download [the interactive example](papers/identification/eight-games.html) and open it locally. Switch any pair of complementary coalition values from 3 to 5 to see why the core disappears.
+Download either example and open it in a browser. Both work offline.
+
+- [Who gets the bonus?](papers/bonus/four-players.html) Choose a team, set a reward and step through the 24 orders. Favor even orders and watch the joint probabilities change while each player's payment distribution stays the same.
+- [Eight games, one observation](papers/identification/eight-games.html) All eight games have identical grouped payout laws under **all 15 partitions**. Only one has a stable division of the total worth. Start with all pairs worth 3 and set any two complementary pairs to 5 to see why the core disappears.
 
 ## Reproduce the results
 

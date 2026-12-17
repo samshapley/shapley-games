@@ -15,3 +15,15 @@ Aumann and Shapley propose the intensity inequalities on [p. 407](https://math.h
 [Lotteries.lean](../../Shapley/Cooperation/Lotteries.lean) gives a separate treatment for finite lotteries. The [exact tests](../../tests/check_cooperation.py) include the numerical example and unilateral changes in all three public states.
 
 The theorem concerns subgame perfection with public observation of realized actions. A probability of using a binary punishment and a publicly observed fractional punishment need not have the same incentives.
+
+## Supplement on one period of recall
+
+[How much can one round of memory sustain?](recall.pdf) · [LaTeX](recall.tex) · [Exact tests](../../tests/check_recall.py)
+
+In the binary game, restrict the equilibrium prescriptions to stationary functions of the last realized pair. Keep all unilateral deviations available. Pure prescriptions now require $\alpha p\ge 1+\alpha$. With private randomization a lower strength can work, up to a smaller cost ceiling. The construction needs mixing after just one of the four pairs.
+
+- [Recall.lean](../../Shapley/Cooperation/Recall.lean) reduces this history-dependent payoff test to four Nash pairs of a common continuation game.
+- [Threshold.lean](../../Shapley/Cooperation/Threshold.lean) derives the cost ceiling and solves for the two probabilities.
+- [Necessity.lean](../../Shapley/Cooperation/Necessity.lean) shows when the row player must mix. [Construction.lean](../../Shapley/Cooperation/Construction.lean) proves `pure_boundary` and `boundary` in both directions.
+
+This supplement concerns observable actions. A public commitment to a probability would change what the players remember.

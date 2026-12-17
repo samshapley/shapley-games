@@ -12,4 +12,16 @@ The inequality addresses [Kargin's 2003 Conjecture 4.1](https://arxiv.org/pdf/ma
 
 [Sharp.lean](../../Shapley/Uncertainty/Sharp.lean) shows that the exact coefficient under an arbitrary finite predecessor law depends on its closest attainable split. The special empty outcome has probability strictly between zero and one. [Realization.lean](../../Shapley/Uncertainty/Realization.lean) constructs a superadditive game for every admissible profile. The optimum is therefore attainable by actual games.
 
-The paper identifies the exceptional powers of two and considers extensions. [Exact tests](../../tests/check_marginals.py) check the split calculation for 2 through 12 players and enumerate small binary excess profiles.
+## The optimal constant
+
+[Balance.lean](../../Shapley/Uncertainty/Balance.lean) scales the predecessor masses to integers. Bézout's identity supplies the residues for a closest split. The parity argument uses Pascal's identity and a divisibility theorem for binomial coefficients. [Shapley.lean](../../Shapley/Uncertainty/Shapley.lean) realizes the chosen counts by actual subsets. It proves the sharp coefficient and the exceptional imbalance when the player count is a power of two.
+
+[Permutations.lean](../../Shapley/Uncertainty/Permutations.lean) derives the probability of each predecessor set by relabeling players and ranks. Theorem `sharp_orders` gives the optimum for a uniform random permutation. The notation uses `none` for the focal player and `some i` for each other player. The total number of players is one more than the parameter of `coefficient`.
+
+## Further cases
+
+[Association.lean](../../Shapley/Uncertainty/Association.lean) proves the bound with coefficient one for increasing marginal contributions, by the FKG inequality and log-supermodularity of the Shapley weights. Theorem `convex_orders` applies it to supermodular games. The paper gives a separate conditioning argument.
+
+[Several.lean](../../Shapley/Uncertainty/Several.lean) and [Families.lean](../../Shapley/Uncertainty/Families.lean) handle several games and characterize nonconstant equality by the existence of an equal-mass partition. The formal statements use $0 < p < 1$. At $p=1$ every variance is zero.
+
+[Exact examples](../../tests/check_marginals.py) check the split calculation for 2 through 12 players and enumerate small binary excess profiles. [Boundary tests](../../tests/check_boundaries.py) include the counterexample, a law with a zero-probability outcome, an unequal optimal split and triples of games.
