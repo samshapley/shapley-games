@@ -1,7 +1,7 @@
 module
 public import Shapley.Bonus.Orders
 public import Shapley.Cooperation.Lotteries
-public import Shapley.Cooperation.Repeated
+public import Shapley.Cooperation.Histories
 public import Shapley.Identification.Components
 public import Shapley.Uncertainty.Realization
 public import Shapley.Uncertainty.Subsets
@@ -11,6 +11,7 @@ public import Shapley.Uncertainty.Subsets
 #print axioms Bonus.good_iff
 #print axioms Bonus.orders
 #print axioms Bonus.characterization
+#print axioms BorelCompetition.all_kernels
 #print axioms BorelCompetition.criterion
 #print axioms BorelCompetition.binary_game
 #print axioms BorelCompetition.scaled_game

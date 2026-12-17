@@ -10,6 +10,8 @@ Aumann and Shapley propose the intensity inequalities on [p. 407](https://math.h
 - `equivalent` relates the recursive formulation to direct comparison of the limits of whole strategies.
 - `criterion` proves necessity and sufficiency for the specified cooperative path. `binary_game` and `scaled_game` specialize it to the two menus.
 
+[Histories.lean](../../Shapley/Cooperation/Histories.lean) proves that the chart condition is equivalent to measurability on the ordinary finite products of actions. Theorem `all_kernels` represents every family of Markov kernels on those products by a unique strategy. This includes distributions with no atoms.
+
 [Lotteries.lean](../../Shapley/Cooperation/Lotteries.lean) gives a separate treatment for finite lotteries. The [exact tests](../../tests/check_cooperation.py) include the numerical example and unilateral changes in all three public states.
 
 The theorem concerns subgame perfection with public observation of realized actions. A probability of using a binary punishment and a publicly observed fractional punishment need not have the same incentives.

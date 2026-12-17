@@ -15,6 +15,7 @@ The [root module](Shapley.lean) imports every research module and asks Lean for 
 | Standard deviation and the unnormalized counterexample | [`OrderRisk.kargin_2005` and `OrderRisk.without_normalization`](Shapley/Uncertainty/Orders.lean) |
 | Optimal coefficient for any finite predecessor law | [`Risk.Law.sharp_games`](Shapley/Uncertainty/Realization.lean) |
 | Kargin's inequality via predecessor sets | [`MarginalRisk.kargin`](Shapley/Uncertainty/Subsets.lean) |
+| Behavioral strategies and fixed-length histories | [`BorelCompetition.all_kernels`](Shapley/Cooperation/Histories.lean) |
 | Arbitrary behavioral probability kernels | [`BorelCompetition.criterion`, `binary_game`, `scaled_game`](Shapley/Cooperation/Repeated.lean) |
 | Finite lotteries | [`Competition.menu`, `binary`, `scaled`](Shapley/Cooperation/Lotteries.lean) |
 
@@ -35,6 +36,7 @@ To run the stages separately, use `make proofs` or `make tests`. Without Make, t
 lake env python3 scripts/verify.py
 python3 tests/check_cooperation.py
 python3 tests/check_marginals.py
+python3 tests/check_boundaries.py
 ```
 
 The Python programs use the standard library with assertions enabled. Finite examples can expose transcription mistakes and test the intended interpretation. They do not establish results for unbounded numbers of players. Neither a successful Lean run nor a literature search establishes historical priority.
