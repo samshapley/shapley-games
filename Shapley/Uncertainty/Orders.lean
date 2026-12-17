@@ -2,7 +2,7 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Lattice.Lemmas
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
@@ -139,6 +139,99 @@ theorem kargin (i : P) {v w : Game P} (hv : superadditive v) (hw : superadditive
   rw [hc,translate,translate,he,translate] at h
   exact h
 
+/-- Kargin (2005), eq. (4), uses standard deviation. -/
+def deviation (v : Game P) (i : P) := Real.sqrt (uncertainty v i)
+
+lemma deviation_sq (v : Game P) (i : P) : (deviation v i)^2 = uncertainty v i :=
+  Real.sq_sqrt (expect_nonneg (fun _ _ => sq_nonneg _))
+
+/-- Conjecture 1, equation (27), in the author's journal proof. -/
+theorem kargin_2005 (i : P) {v w : Game P} (hv : superadditive v) (hw : superadditive w) :
+    Real.sqrt (2 / ((Fintype.card P : ℝ)+1)) *
+      Real.sqrt (deviation v i ^ 2 + deviation w i ^ 2) ≤
+        deviation (fun S => v S + w S) i := by
+  rw [deviation_sq,deviation_sq,← Real.sqrt_mul (by positivity)]
+  exact Real.sqrt_le_sqrt (kargin i hv hw)
+
+
+/-- The bare disjoint-coalition inequality does not force v(∅) = 0. -/
+def bare (v : Game P) : Prop :=
+  ∀ A B, Disjoint A B → v A + v B ≤ v (A ∪ B)
+
+def deficit (S : Finset P) : ℝ := if S = ∅ then -1 else 0
+def surplus (S : Finset P) : ℝ := (S.card : ℝ) - 1 - deficit S
+
+omit [Fintype P] in
+lemma disjoint_examples :
+    bare (deficit (P:=P)) ∧ bare (surplus (P:=P)) := by
+  constructor
+  · intro A B _
+    by_cases h : A = ∅
+    · subst A; simp [deficit]
+    by_cases k : B = ∅
+    · subst B; simp [deficit]
+    simp [deficit,h,k]
+  · intro A B hd
+    by_cases h : A = ∅
+    · subst A; simp [surplus,deficit]
+    by_cases k : B = ∅
+    · subst B; simp [surplus,deficit]
+    simp [surplus,deficit,h,k,card_union_of_disjoint hd]
+    linarith
+
+lemma deficit_marginal (i : P) : marginal deficit i = first i := by
+  funext π
+  have e : before i π = ∅ ↔ (π i).val = 0 := by
+    constructor
+    · intro h
+      by_contra ne
+      let a : Fin (Fintype.card P) := ⟨0,lt_of_le_of_lt (Nat.zero_le _) (π i).isLt⟩
+      have mem : π.symm a ∈ before i π :=
+        mem_filter.mpr ⟨mem_univ _,by rw [π.apply_symm_apply]; exact Nat.pos_of_ne_zero ne⟩
+      simp [h] at mem
+    · intro h
+      ext j
+      simp [before,Fin.lt_def,h]
+  simp [marginal,deficit,first,e]
+  split <;> simp
+
+lemma sum_marginal (i : P) :
+    marginal (fun S => deficit S + surplus S) i = fun _ => (1:ℝ) := by
+  funext π
+  have hi : i ∉ before i π := by simp [before]
+  simp only [marginal,surplus,card_insert_of_notMem hi,Nat.cast_add,Nat.cast_one]
+  ring
+
+lemma complement_V {Ω : Type} [Fintype Ω] [Nonempty Ω] (X : Ω → ℝ) :
+    variance (fun w => 1 - X w) = variance X := by
+  have e (w : Ω) : 1 - X w - (1 - 𝔼 u, X u) = -(X w - 𝔼 u, X u) := by ring
+  simp only [variance,expect_sub_distrib,Fintype.expect_const,e,neg_sq]
+
+/-- For each n ≥ 2 the unnormalized reading allows complete cancellation.
+Each component has variance p(1-p), with p=1/n. -/
+theorem without_normalization (i : P) (hn : 2 ≤ Fintype.card P) :
+    ∃ v w : Game P, bare v ∧ bare w ∧ v ∅ = -1 ∧ w ∅ = 0 ∧
+      0 < uncertainty v i ∧ uncertainty v i = uncertainty w i ∧
+      uncertainty (fun S => v S + w S) i = 0 := by
+  have same : marginal surplus i = fun π => 1 - first i π := by
+    funext π
+    rw [←deficit_marginal]
+    have e := congrFun (sum_marginal i) π
+    simp only [marginal] at e ⊢
+    linarith
+  refine ⟨deficit,surplus,disjoint_examples.1,disjoint_examples.2,by simp [deficit],
+    by simp [surplus,deficit],?_,?_,?_⟩
+  · have hn' : (1 : ℝ) < Fintype.card P := by exact_mod_cast hn
+    have pm : 0 < 1 / (Fintype.card P : ℝ) := by positivity
+    have pp : 1 / (Fintype.card P : ℝ) < 1 := (div_lt_self (by norm_num) hn')
+    have id (π) : (first i π)^2 = first i π := by unfold first; split <;> norm_num
+    simp only [uncertainty,deficit_marginal,moments,id,first_mean]
+    linarith only [mul_pos pm (sub_pos.mpr pp)]
+  · rw [uncertainty,uncertainty,same,complement_V,deficit_marginal]
+  · simp only [uncertainty,sum_marginal,moments,Fintype.expect_const,sub_self]
+
+#print axioms without_normalization
 #print axioms common_zero
+#print axioms kargin_2005
 #print axioms kargin
 end OrderRisk

@@ -2,8 +2,8 @@ module
 public import Shapley.Bonus.Orders
 public import Shapley.Cooperation.Lotteries
 public import Shapley.Cooperation.Repeated
-public import Shapley.Identification.Groups
-public import Shapley.Uncertainty.Orders
+public import Shapley.Identification.Components
+public import Shapley.Uncertainty.Realization
 public import Shapley.Uncertainty.Subsets
 
 /-! Main results. Check the two directions of each characterization. -/
@@ -16,5 +16,10 @@ public import Shapley.Uncertainty.Subsets
 #print axioms BorelCompetition.scaled_game
 #print axioms Identification.identification
 #print axioms Identification.classification
+#print axioms Identification.ambiguity
+#print axioms Identification.core_unique
 #print axioms OrderRisk.kargin
+#print axioms OrderRisk.kargin_2005
+#print axioms OrderRisk.without_normalization
+#print axioms Risk.Law.sharp_games
 #print axioms MarginalRisk.kargin

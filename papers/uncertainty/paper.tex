@@ -21,7 +21,7 @@
 \titleblock{How much can Shapley uncertainty cancel?}
 
 \begin{abstract}
-Kargin asked whether the variance of a player's marginal contribution to a sum of two superadditive games admits a positive lower bound relative to the sum of the individual variances. We prove the bound $2/(n+1)$ and determine the optimal constant. The displayed bound is sharp except when $n$ is a power of two. The proof reduces the sharp constant to a problem of splitting the mass of the nonempty predecessor sets as evenly as possible. We also give a bound for an arbitrary number of games.
+Kargin asked how much the uncertainty of marginal contributions can cancel when two superadditive games are added. For normalized games we prove a variance bound of $2/(n+1)$ and determine the optimal constant, with a correction at powers of two. Without normalization we give a counterexample for every $n\ge2$.
 \end{abstract}
 
 \head{1. A common minimum prevents complete cancellation}
@@ -29,7 +29,7 @@ Let $v$ be a transferable utility game on $n\ge2$ players with $v(\varnothing)=0
 \[
  D_v=v(S\cup\{i\})-v(S),\qquad U(v)=\Var D_v.
 \]
-The mean of $D_v$ is the Shapley value [1]. Its variance measures variation with the order [2]. All games below use the \emph{same} order. In particular $D_{v+w}=D_v+D_w$. Kargin's 2003 preprint uses variance as the uncertainty. In the later formulation using standard deviations, take square roots of our variance inequalities.
+The mean of $D_v$ is the Shapley value [1]. Its variance measures variation with the order [2]. All games below use the \emph{same} order. In particular $D_{v+w}=D_v+D_w$. Kargin uses variance in [2] and standard deviation in [3, eq.~(4)]. The two formulations are related by the nonnegative square root.
 
 \begin{thm}\label{basic}
 For any two superadditive games $v,w$ on the same players,
@@ -47,7 +47,15 @@ Write $f=D_v-v(\{i\})$, $g=D_w-w(\{i\})$, $H=f+g$, $a=\E f$, $b=\E g$. Superaddi
 The first two terms together are nonnegative by Cauchy--Schwarz applied to $H$ and the indicator that $i$ does not come first. The other terms are nonnegative individually. Subtracting constants leaves variances unchanged.
 \end{proof}
 
-This proves Conjecture 4.1 of [2] with coefficient $2/(n+1)$ and Conjecture 1, equation (27) of the author's later manuscript [3], with coefficient $\sqrt{2/(n+1)}$. Whether the conjecture has also been resolved elsewhere is a separate bibliographic question.
+This answers Conjecture 4.1 of [2] with coefficient $2/(n+1)$ and Conjecture 1, equation (27) of [3], with coefficient $\sqrt{2/(n+1)}$, under the standard zero worth convention for the empty coalition. Priority is a separate question.
+
+\head{What if the empty coalition can have negative worth?}
+The displayed game definition in [3, \S2] does not specify $v(\varnothing)$, although the telescoping identity [3, eq.~(22)] uses zero. If only the disjoint-coalition inequality is imposed, the conjecture fails for every $n\ge 2$. Take
+\[
+ v(S)=-\mathbf1_{\{S=\varnothing\}},\qquad
+ w(S)=\max\{|S|-1,0\}.
+\]
+Both satisfy that inequality. For two disjoint nonempty coalitions the second game gains one on union. For the empty coalition the inequalities follow directly. The first marginal is one exactly when $i$ is first, the second one exactly when $i$ is later. Each has variance $p(1-p)>0$, yet the sum is constant at one.
 
 \newpage
 \head{2. The sharp constant for any finite predecessor law}
@@ -148,6 +156,6 @@ Nonnegative marginals alone do not suffice. For two players use the unanimity ga
 {\small\setlength{\parindent}{0pt}
 [1] L.~S. Shapley (1953). A value for $n$-person games. \emph{Contributions to the Theory of Games II}, 307--317.\par
 [2] V.~Kargin (2003). \href{https://arxiv.org/pdf/math/0303379\#page=16}{Uncertainty of the Shapley value}. arXiv:math/0303379, Conjecture 4.1, p.~16.\par
-[3] V.~Kargin (2005). \href{https://doi.org/10.1142/S0219198905000685}{Uncertainty of the Shapley value}. \emph{International Game Theory Review} 7, 517--529. See \href{https://www2.math.binghamton.edu/lib/exe/fetch.php/people/kargin/publications/00068.pdf\#page=9}{author's proof copy, p.~9}.\par}
+[3] V.~Kargin (2005). \href{https://doi.org/10.1142/S0219198905000685}{Uncertainty of the Shapley value}. \emph{International Game Theory Review} 7, 517--529. See \href{https://slavakargin.github.io/bu/assets/8d0af7641f34.pdf\#page=9}{author's proof copy, p.~9}.\par}
 \credit
 \end{document}

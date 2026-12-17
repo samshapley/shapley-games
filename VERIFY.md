@@ -10,7 +10,10 @@ The [root module](Shapley.lean) imports every research module and asks Lean for 
 | Quota tests and order selectors | [`Bonus.good_iff`](Shapley/Bonus/Quotas.lean) |
 | Random orders and the uniform allocation law | [`Bonus.orders` and `Bonus.characterization`](Shapley/Bonus/Orders.lean) |
 | Grouped observations and compatible splits | [`Identification.identification` and `Identification.classification`](Shapley/Identification/Groups.lean) |
+| Component count and core feasibility | [`Identification.ambiguity` and `Identification.core_unique`](Shapley/Identification/Components.lean) |
 | Kargin's inequality under uniform orders | [`OrderRisk.kargin`](Shapley/Uncertainty/Orders.lean) |
+| Standard deviation and the unnormalized counterexample | [`OrderRisk.kargin_2005` and `OrderRisk.without_normalization`](Shapley/Uncertainty/Orders.lean) |
+| Optimal coefficient for any finite predecessor law | [`Risk.Law.sharp_games`](Shapley/Uncertainty/Realization.lean) |
 | Kargin's inequality via predecessor sets | [`MarginalRisk.kargin`](Shapley/Uncertainty/Subsets.lean) |
 | Arbitrary behavioral probability kernels | [`BorelCompetition.criterion`, `binary_game`, `scaled_game`](Shapley/Cooperation/Repeated.lean) |
 | Finite lotteries | [`Competition.menu`, `binary`, `scaled`](Shapley/Cooperation/Lotteries.lean) |
