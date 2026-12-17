@@ -3,17 +3,18 @@
 Use 'lake env python3 scripts/verify.py' after installing mathlib's cache.
 The root file lists the principal declarations for the axiom audit.
 """
+
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-IMPORT = re.compile(r"^(?:public\s+)?import\s+(Shapley\.[\w.]+)\s*$", re.M)
-REQUEST = re.compile(r"^#print axioms\s+([\w.]+)\s*$", re.M)
+IMPORT = re.compile(r"^(?:public\s+)?import\s+(Shapley\.[\w.]+)\s*$", re.MULTILINE)
+REQUEST = re.compile(r"^#print axioms\s+([\w.]+)\s*$", re.MULTILINE)
 REPORT = re.compile(r"'([^']+)' depends on axioms:\s*\[([^]]*)\]")
 
 
@@ -21,8 +22,10 @@ def check():
     os.chdir(ROOT)
     if not os.environ.get("LEAN_PATH"):
         sys.exit("Run lake env python3 scripts/verify.py from the project root.")
-    sources = {p.with_suffix("").as_posix().replace("/", "."): p
-               for p in [Path("Shapley.lean"), *sorted(Path("Shapley").rglob("*.lean"))]}
+    sources = {
+        p.with_suffix("").as_posix().replace("/", "."): p
+        for p in [Path("Shapley.lean"), *sorted(Path("Shapley").rglob("*.lean"))]
+    }
     done, visiting, reports = set(), set(), {}
     env = dict(os.environ, LEAN_NUM_THREADS="1")
     with TemporaryDirectory(prefix="shapley-") as output:
@@ -44,7 +47,11 @@ def check():
             target.parent.mkdir(parents=True, exist_ok=True)
             proc = subprocess.run(
                 ["lean", "-j1", "-M1950", "-DwarningAsError=true", "-o", target, path],
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True,
+                check=False,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                env=env,
+                text=True,
             )
             if proc.returncode or re.search(r"\b(?:error|warning):", proc.stdout):
                 sys.exit(proc.stdout)
@@ -67,7 +74,9 @@ def check():
             sys.exit("Missing axiom reports for principal theorems.")
     for name in sorted(reports):
         print(f"{name}  {', '.join(sorted(reports[name]))}")
-    print(f"Checked {len(done)} files and audited {len(reports)} distinct declarations.")
+    print(
+        f"Checked {len(done)} files and audited {len(reports)} distinct declarations."
+    )
 
 
 if __name__ == "__main__":
