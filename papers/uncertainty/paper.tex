@@ -13,10 +13,15 @@
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\given}{\,\middle|\,}
 \newcommand{\head}[1]{\medskip\noindent{\large\bfseries #1}\par\nobreak\smallskip\noindent\ignorespaces}
-\newcommand{\titleblock}[1]{{\centering\LARGE #1\par}\vspace{6pt}{\centering 17 December 2026\par}\vspace{10pt}}
+\newcommand{\byline}{Samuel Shapley}
+\newcommand{\titleblock}[1]{\begin{center}
+{\LARGE #1\par}\vspace{5pt}
+{\large\byline\par}\vspace{1pt}
+17 December 2026
+\end{center}}
 \newcommand{\credit}{\vfill\noindent{\footnotesize\emph{Draft for review.} OpenAI Codex developed the arguments, drafted the text and wrote the \href{https://github.com/samshapley/shapley-games/tree/main/Shapley/Uncertainty}{Lean proof of the main result}. Independent review and priority checks remain open.\par}}
 \raggedbottom
-\hypersetup{pdftitle={How much can Shapley uncertainty cancel?}}
+\hypersetup{pdfauthor={\byline},pdftitle={How much can Shapley uncertainty cancel?}}
 \begin{document}
 \titleblock{How much can Shapley uncertainty cancel?}
 

@@ -552,8 +552,10 @@ lemma testII (hc : g.c*m.val ≤ g.b*rent g.b) (q : State) (y : Col s) :
 
 
 
-lemma implement (hp : 1 ≤ g.a*g.p*m.val) (hc : g.c*m.val ≤ g.b*rent g.b) :
-    Sustainable g s := by
+lemma prescribed (hp : 1 ≤ g.a*g.p*m.val) (hc : g.c*m.val ≤ g.b*rent g.b) :
+    Optimal (FI g (playII m)) (playI m) (fun h => valueI g m (state m h)) ∧
+    Optimal (FII g (playI m)) (playII m) (fun h => valueII g m (state m h)) ∧
+    OnPath (playI m) (playII m) := by
   let X := playI m
   let Y := playII m
   let v : Val s := fun h => valueI g m (state m h)
@@ -568,7 +570,7 @@ lemma implement (hp : 1 ≤ g.a*g.p*m.val) (hc : g.c*m.val ≤ g.b*rent g.b) :
     intro h
     simp only [FII, step, Q, X, Y, playI, playII, pureMove, integral_dirac]
     exact obeyII g m (state m h)
-  refine ⟨X,Y,v,w,⟨bv,hv,?_⟩,⟨bw,hw,?_⟩,?_⟩
+  refine ⟨⟨bv,hv,?_⟩,⟨bw,hw,?_⟩,?_⟩
   · apply (deviation_iff g.a0 g.a1 (discI g Y) bv hv).mpr
     intro Z h
     simp only [FI, step, Q, Y, playII, pureMove, integral_dirac]
@@ -584,7 +586,11 @@ lemma implement (hp : 1 ≤ g.a*g.p*m.val) (hc : g.c*m.val ≤ g.b*rent g.b) :
       induction n with
       | zero => rfl
       | succ n ih => simp [path, state, ih, nextState, col]
-    simp [X,Y,playI,playII,pureMove,ha,row,col]
+    simp [playI,playII,pureMove,ha,row,col]
+
+lemma implement (hp : 1 ≤ g.a*g.p*m.val) (hc : g.c*m.val ≤ g.b*rent g.b) :
+    Sustainable g s :=
+  ⟨_,_,_,_,prescribed g m hp hc⟩
 
 /-- The common theorem for arbitrary menus of intensities. -/
 theorem menu (s : Menu) : Sustainable g s ↔

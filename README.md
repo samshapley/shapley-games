@@ -1,6 +1,6 @@
 # Shapley games
 
-Four working papers on marginal contributions and repeated cooperation. Each paper has a mathematical proof, a Lean 4 formalization of its central result and reproducible examples. Independent review and priority checks remain open.
+Four working papers and a supplement by Samuel Shapley on marginal contributions and repeated cooperation. The [proof guide](VERIFY.md) links the results and worked examples to their Lean 4 statements. Independent review and priority checks remain open.
 
 | Paper | Main question | Proofs |
 | --- | --- | --- |
@@ -10,6 +10,12 @@ Four working papers on marginal contributions and repeated cooperation. Each pap
 | [Credible punishment in the Aumann–Shapley repeated game](papers/cooperation/paper.pdf) | Which observable punishment levels can sustain cooperation? | [Argument and scope](papers/cooperation/) · [Lean](Shapley/Cooperation/) |
 
 The cooperation paper has a [supplement on one period of recall](papers/cooperation/recall.pdf). It gives exact thresholds for pure and mixed prescriptions when only the last pair of actions guides the next move.
+
+## Further results in Lean
+
+For four players, knowing each payment probability to within **strictly less than 1/24** recovers the exact sets of possible payments. At 1/24 two generic games can fit the same data. This assumes the payment amounts are read exactly. The [general threshold and proof](papers/identification/#errors-in-payment-probabilities) connect the bonus and identification papers.
+
+The [joint payout bound](Shapley/Bonus/Joint.lean) couples a finite list of games to a common order experiment. The [variance equality criterion](Shapley/Uncertainty/OptimalPairs.lean) describes all pairs attaining the sharp two-game bound. The [infinite-play formulation](papers/cooperation/#infinite-plays) gives the cooperation and recall thresholds directly in expected discounted payoffs.
 
 ## Start with four players
 

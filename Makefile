@@ -12,6 +12,7 @@ tests:
 	$(PYTHON) tests/check_cooperation.py
 	$(PYTHON) tests/check_recall.py
 	$(PYTHON) tests/check_marginals.py
+	$(PYTHON) tests/check_extensions.py
 	$(PYTHON) tests/check_boundaries.py
 
 papers:

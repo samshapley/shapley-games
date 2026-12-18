@@ -15,7 +15,25 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 IMPORT = re.compile(r"^(?:public\s+)?import\s+(Shapley\.[\w.]+)\s*$", re.MULTILINE)
 REQUEST = re.compile(r"^#print axioms\s+([\w.]+)\s*$", re.MULTILINE)
-REPORT = re.compile(r"'([^']+)' depends on axioms:\s*\[([^]]*)\]")
+REPORT = re.compile(
+    r"^'([^']+)' (?:depends on axioms:\s*\[([^]]*)\]|does not depend on any axioms)$",
+    re.MULTILINE,
+)
+
+
+def parse_reports(source, output, path):
+    """Pair every request with its result. A theorem can use no axioms."""
+    requested = REQUEST.findall(source)
+    results = REPORT.findall(output)
+    if len(results) != len(requested):
+        sys.exit(f"Unexpected axiom report from {path}\n{output}")
+    for request, (name, raw) in zip(requested, results, strict=True):
+        if request != name and not name.endswith("." + request):
+            sys.exit(f"Requested {request} in {path}, received {name}")
+        axioms = {a.strip() for a in raw.split(",") if a.strip()}
+        if not axioms <= ALLOWED:
+            sys.exit(f"Unexpected axioms for {name} {sorted(axioms - ALLOWED)}")
+        yield name, axioms
 
 
 def run_lean(args, env, source=None):
@@ -41,7 +59,10 @@ def audit_dependencies(modules, env):
         sys.exit("Expected exactly one project import in the audit source.")
     code = source.replace("import Shapley\n", imports)
     report = run_lean(["--stdin"], env, code)
-    if f"across {len(modules)} project modules." not in report:
+    if not (
+        re.search(r"Checked dependencies of all [1-9]\d* project declarations\.", report)
+        and f"across {len(modules)} project modules." in report
+    ):
         sys.exit(f"Whole-project audit did not cover the expected modules.\n{report}")
     print(report.strip(), flush=True)
 
@@ -98,13 +119,9 @@ def check():
             target = Path(output) / path.with_suffix(".olean")
             target.parent.mkdir(parents=True, exist_ok=True)
             output_text = run_lean(["-o", target, path], env)
-            results = REPORT.findall(output_text)
-            if len(results) != len(REQUEST.findall(source)):
-                sys.exit(f"Unexpected axiom report from {path}\n{output_text}")
-            for name, raw in results:
-                axioms = {a.strip() for a in raw.split(",") if a.strip()}
-                if not axioms <= ALLOWED:
-                    sys.exit(f"Unexpected axioms for {name} {sorted(axioms - ALLOWED)}")
+            for name, axioms in parse_reports(source, output_text, path):
+                if name in reports and reports[name] != axioms:
+                    sys.exit(f"Inconsistent axiom reports for {name}")
                 reports[name] = axioms
             visiting.remove(module)
             done.add(module)
@@ -118,7 +135,8 @@ def check():
         audit_dependencies(done, env)
         replay(done, env)
     for name in sorted(reports):
-        print(f"{name}  {', '.join(sorted(reports[name]))}")
+        dependencies = ", ".join(sorted(reports[name])) or "no axioms"
+        print(f"{name}  {dependencies}")
     print(f"Compiled {len(done)} files. Listed {len(reports)} distinct axiom reports.")
 
 

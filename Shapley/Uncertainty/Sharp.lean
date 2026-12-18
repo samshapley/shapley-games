@@ -267,9 +267,19 @@ lemma exact_product (s : Ω → Bool) :
 
 /-- A pair of scaled indicators attains the asserted coefficient.
 No balancing assumption is needed for this direction. -/
-lemma upper {C : ℝ} (h : L.Bounds C) (s : Ω → Bool) : C ≤ 1-L.rho s := by
+theorem saturated (s : Ω → Bool) :
+    ∃ f g, L.Valid f ∧ L.Valid g ∧ 0 < L.V f + L.V g ∧
+      (1-L.rho s) * (L.V f + L.V g) = L.V (fun w => f w + g w) := by
   by_cases e : L.a s * L.b s = 0
-  · simpa [rho,e] using L.bound_le_one h
+  · let u : Ω → Bool := fun _ => true
+    have a : 0 < L.a u := by
+      have b : L.b u = 0 := by simp [b,u,Law.a,I,E]
+      linarith [L.masses u,L.lt]
+    have positive : 0 < L.V (L.I u) := by rw [indicator_V]; exact mul_pos a (L.a1 u)
+    have v0 : L.V (fun _ => 0) = 0 := by simp [V,Econst]
+    refine ⟨L.I u,fun _ => 0,L.valid_I u,⟨fun _ => le_rfl,rfl⟩,?_,?_⟩
+    · simpa only [v0,add_zero] using positive
+    simp [rho,e,v0]
   have ap := (L.a0 s).lt_of_ne (Ne.symm (left_ne_zero_of_mul e))
   have bp := (L.b0 s).lt_of_ne (Ne.symm (right_ne_zero_of_mul e))
   let t := fun w => !(s w)
@@ -293,16 +303,22 @@ lemma upper {C : ℝ} (h : L.Bounds C) (s : Ω → Bool) : C ≤ 1-L.rho s := by
     unfold f g
     rw [Escale,Escale]
     exact L.exact_product s
-  have m := h f g (L.valid_scale (L.valid_I s) _ (Real.sqrt_nonneg B))
-    (L.valid_scale (L.valid_I t) _ (Real.sqrt_nonneg A))
-  rw [Vadd,fg,Econst,pr,vf,vg] at m
-  apply le_of_mul_le_mul_right _ (mul_pos ha hb)
-  linarith
+  refine ⟨f,g,L.valid_scale (L.valid_I s) _ (Real.sqrt_nonneg B),
+    L.valid_scale (L.valid_I t) _ (Real.sqrt_nonneg A),?_,?_⟩
+  · rw [vf,vg]
+    exact add_pos (mul_pos ha hb) (mul_pos ha hb)
+  rw [Vadd,fg,Econst,pr,vf,vg]
+  ring
+
+lemma upper {C : ℝ} (h : L.Bounds C) (s : Ω → Bool) : C ≤ 1-L.rho s := by
+  obtain ⟨f,g,hf,hg,p,e⟩ := L.saturated s
+  exact le_of_mul_le_mul_right ((h f g hf hg).trans_eq e.symm) p
 
 theorem optimal {s : Ω → Bool} (hs : L.Balanced s) :
     IsGreatest {C | L.Bounds C} (1-L.rho s) :=
   ⟨L.lower hs,fun _ h => L.upper h s⟩
 
+#print axioms saturated
 #print axioms optimal
 end Law
 end Risk

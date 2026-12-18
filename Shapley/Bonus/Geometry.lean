@@ -92,8 +92,9 @@ lemma invert (v : Plan P) (T : Team P) (i : P) (hi : i ∈ T.val) :
         · simp [h]
       · simp
 
-lemma coefficient (k : Rank P) (T : Team P) :
-    |quota k T| = ((T.val.card - 1).choose k.val : ℝ) := by
+lemma signed_coefficient (k : Rank P) (T : Team P) :
+    (-1 : ℝ) ^ (T.val.card - 1) * quota k T =
+      ((T.val.card - 1).choose k.val : ℝ) * (-1) ^ k.val := by
   obtain ⟨i,hi⟩ := T.property
   let D := T.val.erase i
   have e : (-1:ℝ)^D.card * quota k T = (D.card.choose k.val:ℝ)*(-1:ℝ)^k.val := by
@@ -111,7 +112,11 @@ lemma coefficient (k : Rank P) (T : Team P) :
         · rw [h]; simp
         · simp [h.ne,h.not_ge,h.not_gt]
       _ = _ := by rw [sum_const,card_powersetCard,nsmul_eq_mul]
-  simpa [abs_mul,abs_pow,D,card_erase_of_mem hi] using congrArg abs e
+  simpa only [D,card_erase_of_mem hi] using e
+
+lemma coefficient (k : Rank P) (T : Team P) :
+    |quota k T| = ((T.val.card - 1).choose k.val : ℝ) := by
+  simpa [abs_mul,abs_pow] using congrArg abs (signed_coefficient k T)
 
 lemma strictly {m a b : ℕ} (h : a < b) (hb : 2*b ≤ m) :
     m.choose a < m.choose b := by
